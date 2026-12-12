@@ -140,23 +140,23 @@ h1{text-align:center;font-size:26px}
 <div class="app">
 <div id="homeView">
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V30 - Ghazal - شرح أطول + نطق بكل حاجة + قفل بكلمة سر</div>
+<div class="sub">V32 - Ghazal - نطق المحتوى بس + المايك ما يسمعش صوت التطبيق</div>
 <div class="grid">
-<div class="card c-en" onclick="showBoard('en')" data-say="سبورة انجليزي">🇺🇸 ✏️<br>سبورة انجليزي<br><small>انجليزي فقط</small></div>
-<div class="card c-ar" onclick="showBoard('ar')" data-say="سبورة عربي">🇪🇬 ✏️<br>سبورة عربي<br><small>عربي + تشكيل</small></div>
-<div class="card c-assist" onclick="showAssistant()" data-say="مساعد جوجل">🤖 مساعد<br>جوجل</div>
-<div class="card c-gram" onclick="showGrammar()" data-say="قواعد انجليزي بالتفصيل">📚 قواعد<br>بالتفصيل</div>
-<div class="card c-game" onclick="showChallenge()" data-say="مئة سؤال تحدي">🎮 100 سؤال<br>تحدي</div>
-<div class="card c-conv" onclick="showConversations()" data-say="محادثات">💬 محادثات<br>30 محادثة</div>
-<div class="card c-img full" onclick="showImages()" data-say="مئة صورة مترجمة">📚 100 صورة مترجمة - مطابقة</div>
-<div class="card c-gal full" onclick="showGallery()" data-say="معرض صور">📷 معرض صور</div>
-<div class="card c-course full" onclick="showCourse()" data-say="كورس Ghazal">🌸 كورس Ghazal</div>
+<div class="card c-en" onclick="showBoard('en')">🇺🇸 ✏️<br>سبورة انجليزي<br><small>انجليزي فقط</small></div>
+<div class="card c-ar" onclick="showBoard('ar')">🇪🇬 ✏️<br>سبورة عربي<br><small>عربي + تشكيل</small></div>
+<div class="card c-assist" onclick="showAssistant()">🤖 مساعد<br>جوجل</div>
+<div class="card c-gram" onclick="showGrammar()">📚 قواعد<br>بالتفصيل</div>
+<div class="card c-game" onclick="showChallenge()">🎮 100 سؤال<br>تحدي</div>
+<div class="card c-conv" onclick="showConversations()">💬 محادثات<br>30 محادثة</div>
+<div class="card c-img full" onclick="showImages()">📚 100 صورة مترجمة - مطابقة</div>
+<div class="card c-gal full" onclick="showGallery()">📷 معرض صور</div>
+<div class="card c-course full" onclick="showCourse()">🌸 كورس Ghazal</div>
 </div>
 <div class="progress-strip" id="progressStrip"></div>
-<div class="bottom-bar" style="margin-top:10px"><button data-say="الإعدادات وكلمة السر" onclick="showSettings()">⚙️ الإعدادات وكلمة السر</button></div>
+<div class="bottom-bar" style="margin-top:10px"><button onclick="showSettings()">⚙️ الإعدادات وكلمة السر</button></div>
 </div>
 <div id="boardEnView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">🇺🇸 سبورة انجليزي فقط</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🇺🇸 سبورة انجليزي فقط</span><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micEn">● المايك شغال - اتكلم انجليزي والكلام هيطلع انجليزي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteEn"></div>
 <div class="row-scroll row-en" id="enKeys"></div>
@@ -164,10 +164,10 @@ h1{text-align:center;font-size:26px}
 <div class="board-frame"><div class="board-inner"><canvas id="canvasEn" width="400" height="200"></canvas><div class="boardText" id="textEn"></div></div></div>
 <div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delOne('en')">حرف ⌫</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button></div>
 <div class="row-scroll row-num-en" id="numsEn"></div>
-<div class="bottom-bar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><button onclick="showHome()" data-say="الرئيسية">🏠 الرئيسية</button></div>
+<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="boardArView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">🇪🇬 سبورة عربي</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🇪🇬 سبورة عربي</span><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micAr">● المايك شغال - اتكلم عربي والكلام هيطلع عربي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteAr"></div>
 <div class="row-scroll row-ar" id="arKeys"></div>
@@ -176,22 +176,22 @@ h1{text-align:center;font-size:26px}
 <div class="row-scroll row-num-ar" id="numsAr"></div>
 <div style="text-align:center;font-weight:900;color:#facc15;margin-top:6px">التشكيل - خانة زي اللي تحت بالظبط</div>
 <div class="row-scroll row-tash" id="tashKeys"></div>
-<div class="bottom-bar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><button onclick="showHome()" data-say="الرئيسية">🏠 الرئيسية</button></div>
+<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="assistantView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">المساعد - شرح جوجل</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">المساعد - شرح جوجل</span><button onclick="showHome()">🏠</button></div>
 <div class="assist-search"><input id="assistInput" placeholder="اكتب الكلمة هنا... مثلا: تعالى" value="تعالى"><button onclick="searchAssist()">بحث</button></div>
 <div id="assistResult"></div>
-<div class="bottom-bar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><button onclick="showHome()" data-say="الرئيسية">🏠 الرئيسية</button></div>
+<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="convView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">💬 30 محادثة حقيقية</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">💬 30 محادثة حقيقية</span><button onclick="showHome()">🏠</button></div>
 <div class="progress-line" id="convProgress"></div>
 <div class="box" id="convList"></div>
-<div class="bottom-bar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><button onclick="showHome()" data-say="الرئيسية">🏠 الرئيسية</button></div>
+<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="imgView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">🖼️ 100 صورة مطابقة</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🖼️ 100 صورة مطابقة</span><button onclick="showHome()">🏠</button></div>
 <div class="hint">دوس على أي صورة عشان تسمع اسمها بالانجليزي والعربي</div>
 <div class="progress-line" id="imgProgress"></div>
 <div class="box"><div class="img-grid" id="imgGrid"></div></div>
@@ -201,29 +201,29 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 
 </div>
 <div id="challengeView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">🏆 100 سؤال تحدي</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🏆 100 سؤال تحدي</span><button onclick="showHome()">🏠</button></div>
 <div class="box" style="text-align:center;font-weight:900" id="scoreBox">النقاط: 0 / 100</div>
 <div id="challengeList"></div>
 </div>
 <div id="grammarView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">📚 قواعد انجليزي بالتفصيل الممل</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">📚 قواعد انجليزي بالتفصيل الممل</span><button onclick="showHome()">🏠</button></div>
 <div class="progress-line" id="grammarProgress"></div>
 <div class="lv-tabs" id="lvTabs"></div>
 <div id="grammarList"></div>
-<div class="bottom-bar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><button onclick="showHome()" data-say="الرئيسية">🏠 الرئيسية</button></div>
+<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="galleryView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">📷 معرض صور</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">📷 معرض صور</span><button onclick="showHome()">🏠</button></div>
 <div class="box"><div class="img-grid" id="galleryGrid"></div></div>
 </div>
 <div id="courseView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900">🌸 كورس Ghazal</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🌸 كورس Ghazal</span><button onclick="showHome()">🏠</button></div>
 <div class="hint">دوس على أي كارت تسمع الجملة كاملة - الزرار الأزرق يسمعك الانجليزي لوحده</div>
 <div id="courseList"></div>
 </div>
 
 <div id="settingsView" style="display:none">
-<div class="topbar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><span style="font-weight:900" data-say="الإعدادات وكلمة السر">⚙️ الإعدادات</span><button onclick="showHome()" data-say="الرئيسية">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">⚙️ الإعدادات</span><button onclick="showHome()">🏠</button></div>
 <div class="set-box">
 <h3>🔑 تغيير كلمة السر</h3>
 <label>كلمة السر الحالية</label><input id="pwCur" type="password" autocomplete="off">
@@ -249,7 +249,7 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 <h3>ℹ️ القفل ده بيحمي من ايه؟</h3>
 <div style="font-size:13px;line-height:1.9;font-weight:900;color:#111">القفل بيمنع أي حد يفتح التطبيق من غير كلمة السر، لكنه قفل جوه الصفحة نفسها، مش حماية من السيرفر. اللي فاهم في الكمبيوتر ويحاول بجدية يقدر يفتحه. يعني بيحمي من الفضولي العادي، مش من المحترف.</div>
 </div>
-<div class="bottom-bar"><button onclick="showHome()" data-say="رجوع">‹ رجوع</button><button onclick="showHome()" data-say="الرئيسية">🏠 الرئيسية</button></div>
+<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 </div>
 
@@ -296,9 +296,34 @@ function bidi(s){
 var SPEECH=(function(){
   var ok=(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined');
   var voices=[],primed=false,queue=[],busy=false,lastStatus='',lastErr='',started=false,dropCount=0,curItem=null,lastCancelAt=-1e9;
+  /* v32: حالة النطق + مستمعين، عشان المايك يقف وقت الكلام ما يسمعش صوت التطبيق */
+  var speakOn=false,lastEndAt=-1e9,speakAliveAt=0,listeners={start:[],end:[]},speechLog=[],GRACE=600,priming=false;
   function now(){return (window.performance&&performance.now)?performance.now():Date.now();}
   function noteCancel(){lastCancelAt=now();}
-  function log(m){try{console.log('[speech] '+m);}catch(e){}}
+  function log(m){try{console.log('[speech] '+m);}catch(e){}try{speechLog.push({t:Date.now(),m:m});if(speechLog.length>400)speechLog.shift();}catch(e){}}
+  function emit(ev){var a=listeners[ev]||[];for(var i=0;i<a.length;i++){try{a[i]();}catch(e){}}}
+  function setSpeaking(v){
+    v=!!v;
+    if(speakOn===v)return;
+    speakOn=v;
+    if(v){speakAliveAt=now();}else{lastEndAt=now();speakAliveAt=0;}
+    log(v?'speak-start':'speak-end');
+    emit(v?'start':'end');
+  }
+  function isSpeaking(){
+    var alive=false;
+    try{alive=!!(speechSynthesis.speaking||speechSynthesis.pending);}catch(e){}
+    if(alive&&!speakAliveAt)speakAliveAt=now();
+    if(!alive)speakAliveAt=0;
+    if(alive&&speakAliveAt&&(now()-speakAliveAt)>25000)alive=false; /* لو محرك النطق علّق */
+    if(alive&&priming&&!busy&&!queue.length)alive=false; /* التسخين الصامت مش كلام مسموع */
+    if(alive)return true;
+    if(busy||queue.length)return true;
+    if(speakOn)return true;
+    if((now()-lastEndAt)<GRACE)return true; /* سماح قصير بعد آخر كلمة */
+    return false;
+  }
+  function on(ev,fn){if(!listeners[ev])listeners[ev]=[];listeners[ev].push(fn);}
   function listFor(lang){
     var want=(lang==='ar')?'ar':'en';
     return voices.filter(function(v){return (v.lang||'').toLowerCase().indexOf(want)===0;});
@@ -369,12 +394,14 @@ var SPEECH=(function(){
     if(gap<170){setTimeout(pump,Math.ceil(170-gap)+10);return;}
     var item=queue.shift();
     curItem=item;busy=true;started=false;
+    log('say['+item.lang+'] '+item.text);
     var settled=false,timer=null;
     function done(status,err){
       if(settled)return;
       settled=true;
       if(timer)clearTimeout(timer);
       busy=false;curItem=null;
+      if(!queue.length)setSpeaking(false);
       if(status==='cancelled'){ if(queue.length)setTimeout(pump,60); return; }
       if(status==='end'){lastStatus='ok';lastErr='';}
       else{
@@ -393,7 +420,7 @@ var SPEECH=(function(){
     try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
     var u;
     try{u=mkUtter(item.text,item.lang,item.rate);}catch(e){busy=false;return;}
-    u.onstart=function(){started=true;lastStatus='ok';};
+    u.onstart=function(){started=true;lastStatus='ok';setSpeaking(true);};
     u.onend=function(){done('end');};
     u.onerror=function(e){
       var err=(e&&e.error)||u.error||'error';
@@ -445,6 +472,7 @@ var SPEECH=(function(){
   function stop(){
     queue.length=0;
     try{if(speechSynthesis.speaking||speechSynthesis.pending||speechSynthesis.paused){speechSynthesis.cancel();noteCancel();}}catch(e){}
+    setSpeaking(false);
   }
   function prime(){
     if(!ok)return;
@@ -457,8 +485,12 @@ var SPEECH=(function(){
       var u=new SpeechSynthesisUtterance(' ');
       u.lang='en-US';u.volume=0;u.rate=1;u.pitch=1;
       var v=closest('en');if(v){try{u.voice=v;}catch(e){}}
+      priming=true;
+      u.onend=function(){priming=false;};
+      u.onerror=function(){priming=false;};
+      setTimeout(function(){priming=false;},2000);
       speechSynthesis.speak(u);
-    }catch(e){}
+    }catch(e){priming=false;}
   }
   function status(){
     return {supported:ok,voices:voices.length,ar:listFor('ar').length,en:listFor('en').length,
@@ -466,8 +498,10 @@ var SPEECH=(function(){
       speaking:ok?!!speechSynthesis.speaking:false,paused:ok?!!speechSynthesis.paused:false,
       lastStatus:lastStatus,lastErr:lastErr,primed:primed,drops:dropCount};
   }
-  return {ok:ok,say:say,sayList:sayList,stop:stop,prime:prime,refresh:refresh,status:status,paintNotes:paintNotes};
+  return {ok:ok,say:say,sayList:sayList,stop:stop,prime:prime,refresh:refresh,status:status,paintNotes:paintNotes,
+    isSpeaking:isSpeaking,on:on,logs:function(){return speechLog.slice(-400);}};
 })();
+try{window.__ghazalSpeech={isSpeaking:SPEECH.isSpeaking,logs:SPEECH.logs,status:SPEECH.status};}catch(e){}
 if(SPEECH.ok){
   ['touchstart','mousedown','keydown'].forEach(function(ev){
     try{document.addEventListener(ev,function(){SPEECH.prime();},{capture:true,passive:true});}
@@ -493,17 +527,18 @@ function speakMixed(txt,rate){
   if(!runs.length)return;
   SPEECH.sayList(runs.map(function(r){return {text:r.text,lang:r.kind,rate:rate};}));
 }
-/* أي لمسة في التطبيق تنطق اللي اتلمس */
+/* v32: النطق للمحتوى بس - مفيش نطق لأزرار التنقل ولا لعناوين الواجهة */
+var UI_BLOCK='.topbar, .bottom-bar, .tools, .progress-strip, .assist-search, .set-box, #lockView, .lock-card';
 function tapSayHandler(e){
   if(!SPEECH.ok)return;
   var t=e.target;
   if(!t||!t.closest)return;
   if(t.closest('[data-nosay]'))return;
+  if(t.closest(UI_BLOCK))return;
   var el=t.closest('[data-say]');
-  if(!el){el=t.closest('button, .card, h1, .topbar span, .hint, .p-chip, .assist-card, .boardText, .done-badge');}
   if(!el)return;
   var txt=el.getAttribute('data-say');
-  if(txt===null||txt===undefined||txt===''){txt=el.innerText||el.textContent||'';}
+  if(!txt)return;
   txt=String(txt).replace(/\s+/g,' ').trim();
   if(!txt)return;
   speakMixed(txt);
@@ -527,7 +562,7 @@ function renderHomeProgress(){
    '<span class="p-chip">🧩 تدريبات القواعد: '+gqAnswered()+' / '+gqTotal()+'</span>'+
    '<span class="p-chip">💬 المحادثات: '+pCount('conv')+' / '+convs.length+'</span>'+
    '<span class="p-chip">🖼️ الصور: '+pCount('images')+' / '+words.length+'</span>'+
-   '</div><button class="p-reset" data-say="تصفير كل التقدم" onclick="resetProgress()">🗑️ تصفير كل التقدم</button>';
+   '</div><button class="p-reset" onclick="resetProgress()">🗑️ تصفير كل التقدم</button>';
 }
 function resetProgress(){
   if(!confirm('هتصفر كل التقدم المحفوظ (التحدي والقواعد والمحادثات والصور). متأكد؟'))return;
@@ -670,29 +705,58 @@ cv.addEventListener('touchend',()=>b.drawing=false);}
 setup('en');setup('ar');
 function addLetter(ch,w){setBoardText(w,(boards[w].raw||'')+ch);}
 function addTashkeel(t){let b=boards['ar'];if(!(b.raw||''))return;setBoardText('ar',b.raw+t);}
-let currentRec=null, currentBoard=null, baseEn='', baseAr='', micRunning=false;
-function stopMic(){micRunning=false;if(currentRec){try{currentRec.onend=null;currentRec.stop();}catch(e){} currentRec=null;}currentBoard=null;}
-function startMicFor(which){
-stopMic();currentBoard=which;
+/* ===== v32: المايك يقف وقت النطق عشان ما يسمعش صوت التطبيق (الصدى) ===== */
+let currentRec=null, currentBoard=null, baseEn='', baseAr='', micRunning=false, micSuspended=false, micResumeTimer=null, micDropped=0, recGen=0;
+function micLog(m){try{console.log('[mic] '+m);}catch(e){}}
+function killRec(){var r=currentRec;currentRec=null;if(!r)return;try{r.onresult=null;r.onend=null;r.onerror=null;r.stop();}catch(e){}}
+function micSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+function stopMic(){micRunning=false;micSuspended=false;if(micResumeTimer){clearTimeout(micResumeTimer);micResumeTimer=null;}recGen++;killRec();currentBoard=null;micLog('stopped');}
+function createRecFor(which){
 let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){document.getElementById(which==='en'?'micEn':'micAr').innerText='المايك مش مدعوم في المتصفح ده - استخدم Chrome';return;}
-let lang=which==='ar'?'ar-EG':'en-US';micRunning=true;
-function createRec(){
+if(!SR)return;
+let lang=which==='ar'?'ar-EG':'en-US',gen=++recGen;
 let rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;
 rec.onresult=function(e){
+if(gen!==recGen)return;
+if(!micRunning||micSuspended||currentBoard!==which)return;
+if(SPEECH.isSpeaking()){micDropped++;micLog('dropped a recognition result while the app is speaking');return;}
 let final='',interim='';
 for(let i=e.results.length-1;i>=0;i--){if(e.results[i].isFinal){final=e.results[i][0].transcript;break;}}
 for(let i=0;i<e.results.length;i++){if(!e.results[i].isFinal)interim+=e.results[i][0].transcript;}
-let b=boards[which];let base=which==='en'?baseEn:baseAr;
+let base=which==='en'?baseEn:baseAr;
 if(final){let newText=(base?base+' ':'')+final.trim();setBoardText(which,newText);}
 else if(interim){setBoardText(which,(base?base+' ':'')+interim);}
 };
-rec.onend=function(){if(micRunning && currentBoard===which){setTimeout(()=>{if(micRunning) createRec();},300);}};
-rec.onerror=function(){if(micRunning && currentBoard===which){setTimeout(()=>{if(micRunning) createRec();},500);}};
-currentRec=rec;try{rec.start();}catch(e){}
+rec.onend=function(){if(gen!==recGen)return;if(micRunning&&!micSuspended&&currentBoard===which){setTimeout(function(){if(gen===recGen&&micRunning&&!micSuspended)createRecFor(which);},300);}};
+rec.onerror=function(){if(gen!==recGen)return;if(micRunning&&!micSuspended&&currentBoard===which){setTimeout(function(){if(gen===recGen&&micRunning&&!micSuspended)createRecFor(which);},500);}};
+currentRec=rec;try{rec.start();micLog('listening ('+lang+')');}catch(e){micLog('start failed: '+e);}
 }
-createRec();
+function startMicFor(which){
+stopMic();currentBoard=which;
+if(!micSupported()){document.getElementById(which==='en'?'micEn':'micAr').innerText='المايك مش مدعوم في المتصفح ده - استخدم Chrome';return;}
+micRunning=true;
+if(SPEECH.isSpeaking()){micSuspended=true;micLog('suspended: app is speaking');resumeMicAfterSpeech();return;}
+createRecFor(which);
 }
+function suspendMicForSpeech(){
+if(!micRunning)return;
+micSuspended=true;recGen++;killRec();
+if(micResumeTimer){clearTimeout(micResumeTimer);micResumeTimer=null;}
+micLog('suspended: app started speaking');
+}
+function resumeMicAfterSpeech(){
+if(!micRunning)return;
+if(micResumeTimer)clearTimeout(micResumeTimer);
+micResumeTimer=setTimeout(function(){
+micResumeTimer=null;
+if(!micRunning)return;
+if(SPEECH.isSpeaking()){resumeMicAfterSpeech();return;}
+micSuspended=false;
+if(currentBoard)createRecFor(currentBoard);
+},700);
+}
+if(SPEECH.ok&&SPEECH.on){SPEECH.on('start',suspendMicForSpeech);SPEECH.on('end',resumeMicAfterSpeech);}
+try{window.__ghazalMic={dropped:function(){return micDropped;},state:function(){return {running:micRunning,suspended:micSuspended,board:currentBoard};}};}catch(e){}
 // ===== الصور المطابقة - صور حقيقية لكل كلمة =====
 let U='https://images.unsplash.com/photo-';
 let Q='?auto=format&fit=crop&w=400&q=70';
@@ -832,14 +896,14 @@ function renderVerbs(){
 function renderGrammar(){
   document.getElementById('grammarProgress').innerHTML='📚 خلصت '+pCount('grammar')+' من '+GRAM.length+' درس &nbsp;|&nbsp; 🧩 التدريبات: '+gqAnswered()+' من '+gqTotal()+' (صح: '+gqScore()+')';
   var tabs=document.getElementById('lvTabs');
-  if(tabs){tabs.innerHTML=[['b','مبتدئ'],['m','متوسط'],['a','متقدم'],['v','🔤 الأفعال']].map(function(x){return '<button class="'+(gLevel===x[0]?'on':'')+'" data-say="'+esc(x[1])+'" onclick="setLevel(\''+x[0]+'\')">'+x[1]+'</button>';}).join('');}
+  if(tabs){tabs.innerHTML=[['b','مبتدئ'],['m','متوسط'],['a','متقدم'],['v','🔤 الأفعال']].map(function(x){return '<button class="'+(gLevel===x[0]?'on':'')+'" onclick="setLevel(\''+x[0]+'\')">'+x[1]+'</button>';}).join('');}
   if(gLevel==='v'){renderVerbs();return;}
   var out=[];
   GRAM.forEach(function(g,i){
     if(g.lv!==gLevel)return;
     var done=pDone('grammar',i);
-    var h='<div class="grammar-card'+(done?' done':'')+'" data-say="'+esc(g.t)+'">'+
-      '<h3 data-say="'+esc(g.t)+'">'+esc(g.t)+'</h3>'+(done?'<span class="done-badge">✅ خلصته</span>':'')+
+    var h='<div class="grammar-card'+(done?' done':'')+'">'+
+      '<h3>'+esc(g.t)+'</h3>'+(done?'<span class="done-badge">✅ خلصته</span>':'')+
       '<div class="rule" data-say="'+esc(g.expl)+'">💡 ليه بنستخدمه: '+bidi(g.expl)+'</div>';
     if(g.forms&&g.forms.length){
       h+='<table class="forms-tbl"><tr><th>الضمير / الحالة</th><th>الشكل</th></tr>'+
@@ -858,7 +922,7 @@ function renderGrammar(){
       '<button data-say="'+esc(g.rule)+'" style="background:#dc2626;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:900;margin-top:8px">🔊 اسمع القاعدة</button>'+
       '<button data-nosay onclick="toggleGrammar('+i+')" style="background:'+(done?'#22c55e':'#1e1b4b')+';color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:900;margin-top:8px;margin-right:6px">'+(done?'✅ خلصته':'علّم إنك خلصت الدرس')+'</button>';
     if(g.pq&&g.pq.length){
-      h+='<div class="pq"><div class="pq-t" data-say="تدريب على الدرس">🧩 تدريب على الدرس ('+g.pq.length+' أسئلة) — دوس على الإجابة</div>';
+      h+='<div class="pq"><div class="pq-t">🧩 تدريب على الدرس ('+g.pq.length+' أسئلة) — دوس على الإجابة</div>';
       g.pq.forEach(function(q,j){
         h+='<div class="qbox" data-k="'+i+'-'+j+'" data-c="'+q.c+'" data-say="'+esc(q.q)+'"><div class="q">'+(j+1)+'. '+esc(q.q)+'</div>'+
            q.o.map(function(o,oi){return '<button data-say="'+esc(o)+'" onclick="checkGQ(this,'+i+','+j+','+oi+')">'+esc(o)+'</button>';}).join('')+'</div>';
