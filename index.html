@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تعليم اللغة الانجليزية - Ghazal</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f0e2e">
+<meta name="description" content="Ghazal - تعليم اللغة الانجليزية للاطفال: سبورة كتابة، نطق، تحديات ودروس">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ghazal">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
 body{background:#0f0e2e;color:#fff;display:flex;justify-content:center}
@@ -23,6 +32,19 @@ h1{text-align:center;font-size:26px}
 .board-inner{background:#111;border-radius:8px;position:relative;overflow:hidden}
 .board-inner canvas{width:100%;height:200px;touch-action:none;display:block}
 .boardText{position:absolute;top:8px;right:10px;left:10px;color:#facc15;font-size:24px;font-weight:900;text-align:center;line-height:1.4;pointer-events:none;white-space:pre-wrap;word-break:break-word}
+.boardInput{display:block;width:100%;background:#0b0b0b;color:#facc15;font-family:'Cairo',sans-serif;font-size:24px;font-weight:900;line-height:1.45;border:none;border-bottom:2px dashed #facc15;outline:none;resize:none;padding:8px 10px;min-height:62px;max-height:120px;caret-color:#facc15;overflow-y:auto;-webkit-appearance:none;border-radius:0}
+.boardInput::placeholder{color:#8a7a2f;font-weight:700;font-size:15px}
+.caret-row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+.caret-row button{flex:1 1 26%;padding:11px 2px;border-radius:10px;border:2px solid #facc15;background:#1e1b4b;color:#facc15;font-weight:900;font-size:14px}
+.install-bar{display:flex;justify-content:flex-end;margin:2px 0 6px}
+.install-btn{display:flex;align-items:center;gap:6px;background:#facc15;color:#000;border:2px solid #000;border-radius:10px;padding:8px 12px;font-family:'Cairo',sans-serif;font-weight:900;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer}
+.install-sheet{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.install-card{background:#fff;color:#111;border-radius:16px;padding:16px;max-width:400px;width:100%;text-align:right}
+.install-card h3{font-size:19px;color:#0f0e2e;margin-bottom:10px}
+.install-steps{font-weight:900;font-size:15px;line-height:2.1;color:#111}
+.install-steps .n{display:inline-block;background:#facc15;color:#000;border-radius:8px;padding:0 8px;margin-left:6px}
+.install-steps .ic{font-size:18px}
+.install-card button{width:100%;margin-top:14px;padding:12px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:900;font-size:16px;font-family:'Cairo',sans-serif}
 .mic-live{font-size:13px;text-align:center;color:#4ade80;font-weight:900;margin:6px 0}
 .row-scroll{display:flex;gap:6px;overflow-x:auto;padding:6px 2px}
 .row-scroll button{flex:0 0 52px;height:52px;border-radius:10px;border:none;font-weight:900;font-size:20px;color:#fff}
@@ -139,8 +161,9 @@ h1{text-align:center;font-size:26px}
 <body>
 <div class="app">
 <div id="homeView">
+<div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V32 - Ghazal - نطق المحتوى بس + المايك ما يسمعش صوت التطبيق</div>
+<div class="sub">V33 - Ghazal - كتابة بمؤشر + تثبيت التطبيق على الموبايل</div>
 <div class="grid">
 <div class="card c-en" onclick="showBoard('en')">🇺🇸 ✏️<br>سبورة انجليزي<br><small>انجليزي فقط</small></div>
 <div class="card c-ar" onclick="showBoard('ar')">🇪🇬 ✏️<br>سبورة عربي<br><small>عربي + تشكيل</small></div>
@@ -161,8 +184,9 @@ h1{text-align:center;font-size:26px}
 <div class="voice-note" id="voiceNoteEn"></div>
 <div class="row-scroll row-en" id="enKeys"></div>
 <div class="row-scroll row-en-small" id="enSmall"></div>
-<div class="board-frame"><div class="board-inner"><canvas id="canvasEn" width="400" height="200"></canvas><div class="boardText" id="textEn"></div></div></div>
-<div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delOne('en')">حرف ⌫</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button></div>
+<div class="board-frame"><div class="board-inner"><textarea id="textEn" class="boardInput" dir="ltr" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالإنجليزي - دوس على الحروف"></textarea><canvas id="canvasEn" width="400" height="200"></canvas></div></div>
+<div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('en')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('en')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button></div>
+<div class="caret-row"><button data-nosay onclick="caretMove('en',-1)">◀ شمال</button><button data-nosay onclick="caretMove('en',1)">يمين ▶</button><button data-nosay onclick="caretTo('en',0)">البداية</button><button data-nosay onclick="caretTo('en',-1)">النهاية</button><button data-nosay onclick="toggleKb('en')">كيبورد</button></div>
 <div class="row-scroll row-num-en" id="numsEn"></div>
 <div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
@@ -171,8 +195,9 @@ h1{text-align:center;font-size:26px}
 <div class="mic-live" id="micAr">● المايك شغال - اتكلم عربي والكلام هيطلع عربي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteAr"></div>
 <div class="row-scroll row-ar" id="arKeys"></div>
-<div class="board-frame"><div class="board-inner"><canvas id="canvasAr" width="400" height="200"></canvas><div class="boardText" id="textAr"></div></div></div>
-<div class="tools"><button style="background:#059669;color:#fff" data-nosay onclick="speakBoard('ar')">عربي 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delOne('ar')">حرف ⌫</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('ar')">مسح 🗑️</button></div>
+<div class="board-frame"><div class="board-inner"><textarea id="textAr" class="boardInput" dir="rtl" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالعربي - دوس على الحروف"></textarea><canvas id="canvasAr" width="400" height="200"></canvas></div></div>
+<div class="tools"><button style="background:#059669;color:#fff" data-nosay onclick="speakBoard('ar')">عربي 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('ar')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('ar')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('ar')">مسح 🗑️</button></div>
+<div class="caret-row"><button data-nosay onclick="caretMove('ar',-1)">◀ شمال</button><button data-nosay onclick="caretMove('ar',1)">يمين ▶</button><button data-nosay onclick="caretTo('ar',0)">البداية</button><button data-nosay onclick="caretTo('ar',-1)">النهاية</button><button data-nosay onclick="toggleKb('ar')">كيبورد</button></div>
 <div class="row-scroll row-num-ar" id="numsAr"></div>
 <div style="text-align:center;font-weight:900;color:#facc15;margin-top:6px">التشكيل - خانة زي اللي تحت بالظبط</div>
 <div class="row-scroll row-tash" id="tashKeys"></div>
@@ -253,6 +278,13 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 </div>
 </div>
 
+<div id="installSheet" class="install-sheet" style="display:none">
+<div class="install-card">
+<h3>تثبيت التطبيق على الموبايل 📲</h3>
+<div class="install-steps" id="installSteps"></div>
+<button data-nosay onclick="ghInstallSheetClose()">تمام</button>
+</div>
+</div>
 <div id="lockView">
 <div class="lock-card">
 <div class="le">🌸</div>
@@ -691,20 +723,31 @@ async function machineTranslate(){
 }
 function speakText(t,lang){SPEECH.say(t,lang);}
 document.getElementById('assistInput').addEventListener('keypress',function(e){if(e.key==='Enter')searchAssist();});
-let boards={en:{canvas:document.getElementById('canvasEn'),text:document.getElementById('textEn'),ctx:null,drawing:false,raw:''},ar:{canvas:document.getElementById('canvasAr'),text:document.getElementById('textAr'),ctx:null,drawing:false,raw:''}};
+/* ===== v33: السبورة بقت مربع كتابة حقيقي (textarea) - الحروف بتتوصل والكلمة تطلع واحدة، والمؤشر بيتحرك ===== */
+let boards={en:{canvas:document.getElementById('canvasEn'),input:document.getElementById('textEn'),ctx:null,drawing:false},ar:{canvas:document.getElementById('canvasAr'),input:document.getElementById('textAr'),ctx:null,drawing:false}};
 Object.keys(boards).forEach(k=>boards[k].ctx=boards[k].canvas.getContext('2d'));
-function renderBoardText(w){let b=boards[w];if(!b)return;b.text.textContent=b.raw||'';let c=document.createElement('span');c.className='gh-caret';c.setAttribute('aria-hidden','true');b.text.appendChild(c);}
-function setBoardText(w,txt){let b=boards[w];if(!b)return;b.raw=String(txt==null?'':txt);if(w==='en')baseEn=b.raw;else baseAr=b.raw;renderBoardText(w);}
+function boardInput(w){let b=boards[w];return b?b.input:null;}
+function boardValue(w){let el=boardInput(w);return el?el.value:'';}
+function boardCaret(w){let el=boardInput(w);if(!el)return 0;let p=el.selectionStart;return (p==null)?el.value.length:p;}
+function setCaret(w,pos){let el=boardInput(w);if(!el)return;pos=Math.max(0,Math.min(el.value.length,pos));try{el.focus({preventScroll:true});}catch(e){try{el.focus();}catch(_){}}try{el.setSelectionRange(pos,pos);}catch(e){}}
+function renderBoardText(w){let el=boardInput(w);if(!el)return;if(w==='en')baseEn=el.value;else baseAr=el.value;}
+function setBoardText(w,txt){let el=boardInput(w);if(!el)return;el.value=String(txt==null?'':txt);setCaret(w,el.value.length);renderBoardText(w);}
+function insertAtCaret(w,ch){let el=boardInput(w);if(!el)return;let v=el.value;let s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;el.value=v.slice(0,s)+ch+v.slice(d);setCaret(w,s+String(ch).length);renderBoardText(w);}
 function clearBoard(w){let b=boards[w];b.ctx.clearRect(0,0,b.canvas.width,b.canvas.height);setBoardText(w,'');}
-function delOne(w){setBoardText(w,(boards[w].raw||'').slice(0,-1));}
-function speakBoard(w){let t=boards[w].raw||'';if(!t)return;SPEECH.say(t,w);}
+function delBack(w){let el=boardInput(w);if(!el)return;let v=el.value,s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;if(s!==d){el.value=v.slice(0,s)+v.slice(d);setCaret(w,s);renderBoardText(w);return;}if(s<=0){setCaret(w,0);return;}el.value=v.slice(0,s-1)+v.slice(s);setCaret(w,s-1);renderBoardText(w);}
+function delForward(w){let el=boardInput(w);if(!el)return;let v=el.value,s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;if(s!==d){el.value=v.slice(0,s)+v.slice(d);setCaret(w,s);renderBoardText(w);return;}if(s>=v.length){setCaret(w,v.length);return;}el.value=v.slice(0,s)+v.slice(s+1);setCaret(w,s);renderBoardText(w);}
+function delOne(w){delBack(w);}
+function caretMove(w,visualDir){let el=boardInput(w);if(!el)return;let v=el.value;let p=boardCaret(w);let step=(w==='ar')?-visualDir:visualDir;let np=Math.max(0,Math.min(v.length,p+step));setCaret(w,np);}
+function caretTo(w,which){let el=boardInput(w);if(!el)return;setCaret(w,which===0?0:el.value.length);}
+function toggleKb(w){let el=boardInput(w);if(!el)return;let on=el.getAttribute('inputmode')!=='none';if(on){el.setAttribute('inputmode','none');try{el.blur();}catch(e){}}else{el.setAttribute('inputmode','text');setCaret(w,boardCaret(w));}}
+function speakBoard(w){let t=boardValue(w).replace(/\s+/g,' ').trim();if(!t)return;SPEECH.say(t,w);}
 function setup(w){let b=boards[w],cv=b.canvas;function gp(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(cv.width/r.width),y:(t.clientY-r.top)*(cv.height/r.height)};}
 cv.addEventListener('touchstart',e=>{e.preventDefault();b.drawing=true;let p=gp(e);b.ctx.beginPath();b.ctx.moveTo(p.x,p.y);});
 cv.addEventListener('touchmove',e=>{e.preventDefault();if(!b.drawing)return;let p=gp(e);b.ctx.lineTo(p.x,p.y);b.ctx.strokeStyle='#facc15';b.ctx.lineWidth=4;b.ctx.lineCap='round';b.ctx.stroke();b.ctx.beginPath();b.ctx.moveTo(p.x,p.y);});
 cv.addEventListener('touchend',()=>b.drawing=false);}
 setup('en');setup('ar');
-function addLetter(ch,w){setBoardText(w,(boards[w].raw||'')+ch);}
-function addTashkeel(t){let b=boards['ar'];if(!(b.raw||''))return;setBoardText('ar',b.raw+t);}
+function addLetter(ch,w){insertAtCaret(w,ch);}
+function addTashkeel(t){if(!boardValue('ar'))return;insertAtCaret('ar',t);}
 /* ===== v32: المايك يقف وقت النطق عشان ما يسمعش صوت التطبيق (الصدى) ===== */
 let currentRec=null, currentBoard=null, baseEn='', baseAr='', micRunning=false, micSuspended=false, micResumeTimer=null, micDropped=0, recGen=0;
 function micLog(m){try{console.log('[mic] '+m);}catch(e){}}
@@ -1069,12 +1112,13 @@ function tryUnlock(){
   if(h===curHash()){
     try{localStorage.setItem(UNLOCKKEY,h);}catch(e){}
     if(m)m.textContent='';hideLock();
+    if(window.ghInstallRefresh)window.ghInstallRefresh();
   }else{
     if(m)m.textContent='كلمة السر غلط، جرب تاني';
     if(inp){inp.value='';try{inp.focus();}catch(e){}}
   }
 }
-function lockNow(){try{localStorage.removeItem(UNLOCKKEY);}catch(e){}showLock('');}
+function lockNow(){try{localStorage.removeItem(UNLOCKKEY);}catch(e){}showLock('');if(window.ghInstallRefresh)window.ghInstallRefresh();}
 function saveNewPw(){
   var m=document.getElementById('setMsg');
   var cur=(document.getElementById('pwCur')||{}).value||'';
@@ -1116,6 +1160,79 @@ function testSpeech(){
 renderHomeProgress();
 SPEECH.refresh();
 if(!isUnlocked()){showLock('');}
+
+/* ===== v33: تثبيت التطبيق على الموبايل (بعد فتح القفل بس) ===== */
+(function(){
+  var btn=document.getElementById('installBtn');
+  var sheet=document.getElementById('installSheet');
+  var steps=document.getElementById('installSteps');
+  var deferred=null, installed=false;
+  function isStandalone(){
+    try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return true;}catch(e){}
+    try{if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches)return true;}catch(e){}
+    if(window.navigator.standalone===true)return true;
+    return false;
+  }
+  function isIOS(){
+    var ua=navigator.userAgent||'';
+    if(/iPad|iPhone|iPod/.test(ua))return true;
+    if(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)return true;
+    return false;
+  }
+  function refresh(){
+    if(!btn)return;
+    var unlocked=false;
+    try{unlocked=isUnlocked();}catch(e){unlocked=false;}
+    var show=unlocked&&!installed&&!isStandalone();
+    btn.style.display=show?'flex':'none';
+  }
+  window.ghInstallRefresh=refresh;
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferred=e;
+    refresh();
+  });
+  window.addEventListener('appinstalled',function(){
+    installed=true;deferred=null;refresh();
+  });
+  function showSheet(){
+    if(!sheet||!steps)return;
+    if(isIOS()){
+      steps.innerHTML='<div><span class="n">1</span> دوس على زرار المشاركة <span class="ic">⬆️</span> اللي تحت في سفاري.</div>'+
+        '<div><span class="n">2</span> انزل في القائمة واختار <b>«إضافة إلى الشاشة الرئيسية»</b> <span class="ic">➕</span>.</div>'+
+        '<div><span class="n">3</span> دوس <b>«إضافة»</b> فوق - وهتلاقي أيقونة Ghazal على شاشة الموبايل.</div>';
+    }else if(deferred){
+      steps.innerHTML='<div>دوس على زرار <b>«تثبيت التطبيق»</b> تاني ووافق على التثبيت من الرسالة اللي هتطلع.</div>';
+    }else{
+      steps.innerHTML='<div><span class="n">1</span> افتح قائمة المتصفح <span class="ic">⋮</span> (تلات نقط فوق).</div>'+
+        '<div><span class="n">2</span> اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>'+
+        '<div><span class="n">3</span> وافق، وهتلاقي أيقونة Ghazal على شاشة الموبايل.</div>';
+    }
+    sheet.style.display='flex';
+  }
+  window.ghInstallClick=function(){
+    if(deferred&&deferred.prompt){
+      var p=deferred;
+      deferred=null;
+      try{
+        p.prompt();
+        if(p.userChoice&&p.userChoice.then){p.userChoice.then(function(r){if(r&&r.outcome==='accepted'){installed=true;}refresh();});}
+      }catch(e){showSheet();}
+      return;
+    }
+    showSheet();
+  };
+  window.ghInstallSheetClose=function(){if(sheet)sheet.style.display='none';};
+  if(btn){btn.addEventListener('click',function(e){e.preventDefault();window.ghInstallClick();});}
+  try{window.matchMedia('(display-mode: standalone)').addEventListener('change',refresh);}catch(e){}
+  refresh();
+  setTimeout(refresh,300);
+})();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('/sw.js').then(function(){/* مسجل */}).catch(function(){/* مش مشكلة */});
+  });
+}
 
 </script>
 </body>
