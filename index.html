@@ -2112,7 +2112,8 @@ function planOpen(kind){
 }
 function planStartPractice(day){
   var p=planDayObj(day);if(!p)return;
-  var qa=genQuestions('g:'+p.gram),qb=genQuestions('c:'+p.conv);
+  function rot(a,n){if(!a.length)return a;n=((n%a.length)+a.length)%a.length;return a.slice(n).concat(a.slice(0,n));}
+  var qa=rot(genQuestions('g:'+p.gram),day),qb=rot(genQuestions('c:'+p.conv),day);
   var qs=[],i;
   for(i=0;i<3;i++){if(qa[i])qs.push(qa[i]);if(qb[i])qs.push(qb[i]);}
   if(qs.length<4)qs=qs.concat(qa.slice(3),qb.slice(3));
