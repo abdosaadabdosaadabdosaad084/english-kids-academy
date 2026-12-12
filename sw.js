@@ -1,6 +1,6 @@
 /* Ghazal service worker - v33
    بيخزن هيكل التطبيق (الصفحة + المانيفست + الأيقونات) عشان يفتح من غير نت بعد أول زيارة. */
-const CACHE = 'ghazal-v33-1';
+const CACHE = 'ghazal-v34-1';
 const ASSETS = [
   '/',
   '/index.html',
