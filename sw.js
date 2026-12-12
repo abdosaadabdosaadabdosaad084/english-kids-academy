@@ -1,6 +1,8 @@
-/* Ghazal service worker - v33
-   بيخزن هيكل التطبيق (الصفحة + المانيفست + الأيقونات) عشان يفتح من غير نت بعد أول زيارة. */
-const CACHE = 'ghazal-v34-1';
+/* Ghazal service worker - v35
+   بيخزن هيكل التطبيق (الصفحة + المانيفست + الأيقونات) عشان يفتح من غير نت بعد أول زيارة.
+   v35: شاشات التمرين (practiceView) والمراجعة (reviewView) والتقدم (progressView)
+   كلها جوه index.html نفسه، فبقت متغطية بالكاش ده - والكاش اتغير اسمه عشان النسخة الجديدة تنزل. */
+const CACHE = 'ghazal-v35-1';
 const ASSETS = [
   '/',
   '/index.html',
