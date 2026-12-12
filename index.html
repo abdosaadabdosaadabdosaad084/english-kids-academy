@@ -241,6 +241,16 @@ h1{text-align:center;font-size:26px}
 .plan-focus{outline:4px solid #facc15;outline-offset:3px}
 .plan-tick{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#22c55e;color:#fff;font-size:18px;font-weight:900;align-items:center;justify-content:center;line-height:1}
 body.plan-bar-on .app{padding-bottom:120px}
+/* ===== v37: شاشة الترحيب ===== */
+#welcomeView{position:fixed;inset:0;z-index:10000;background:#0f0e2e;display:none;align-items:center;justify-content:center;padding:18px}
+.wl-card{width:100%;max-width:400px;background:#1e1b4b;border:3px solid #facc15;border-radius:20px;padding:22px;text-align:center;color:#fff}
+.wl-icon{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 12px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.wl-name{font-size:30px;color:#facc15;font-weight:900;line-height:1.2}
+.wl-sub{font-size:14px;color:#e5e7eb;font-weight:800;margin:6px 0 18px;line-height:1.8}
+.wl-install{width:100%;padding:18px;border-radius:14px;border:none;background:#22c55e;color:#fff;font-family:'Cairo',sans-serif;font-weight:900;font-size:19px;cursor:pointer}
+.wl-note{font-size:12px;color:#cbd5e1;font-weight:700;line-height:1.9;margin-top:16px}
+body.gate-on .app{display:none}
+body.gate-on #lockView{display:none!important}
 </style>
 </head>
 <body>
@@ -248,7 +258,7 @@ body.plan-bar-on .app{padding-bottom:120px}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V36 - Ghazal - خطة ٣٠ يوم + محادثات 4 مستويات + تمرين ومراجعة</div>
+<div class="sub">V37 - Ghazal - تثبيت + كلمة سر + خطة ٣٠ يوم + محادثات 4 مستويات</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-en" onclick="showBoard('en')">🇺🇸 ✏️<br>سبورة انجليزي<br><small>انجليزي فقط</small></div>
@@ -409,6 +419,15 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 </div>
 </div>
 
+<div id="welcomeView" style="display:none">
+<div class="wl-card">
+<img class="wl-icon" src="/icon-192.png" alt="Ghazal">
+<div class="wl-name">Ghazal</div>
+<div class="wl-sub">تعليم اللغة الانجليزية - خطوة بخطوة</div>
+<button class="wl-install" data-nosay onclick="ghWelcomeInstall()">ثبّت التطبيق على جهازك</button>
+<div class="wl-note">التطبيق بيفتح من أيقونة على شاشتك زي أي تطبيق، ويشتغل من غير نت. لازم تثبّته الأول عشان تفتحه.</div>
+</div>
+</div>
 <div id="installSheet" class="install-sheet" style="display:none">
 <div class="install-card">
 <h3>تثبيت التطبيق على الموبايل 📲</h3>
@@ -1425,7 +1444,44 @@ function testSpeech(){
 }
 renderHomeProgress();
 SPEECH.refresh();
-if(!isUnlocked()){showLock('');}
+/* ===== v37: شاشة الترحيب - التثبيت إجباري قبل أي حاجة (مفيش فتح من غير تثبيت) ===== */
+function ghStandalone(){
+  try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return true;}catch(e){}
+  try{if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches)return true;}catch(e){}
+  if(window.navigator.standalone===true)return true;
+  return false;
+}
+function ghWelcomeActive(){
+  var w=document.getElementById('welcomeView');
+  return !!(w&&w.style.display==='flex');
+}
+function ghWelcomeShow(){
+  var w=document.getElementById('welcomeView');if(!w)return;
+  w.style.display='flex';
+  document.body.classList.add('gate-on');
+  try{var a=document.querySelector('.app');if(a)a.setAttribute('inert','');}catch(e){}
+}
+function ghWelcomeHide(){
+  var w=document.getElementById('welcomeView');if(w)w.style.display='none';
+  document.body.classList.remove('gate-on');
+  try{var a=document.querySelector('.app');if(a)a.removeAttribute('inert');}catch(e){}
+}
+function ghAfterWelcome(){
+  try{if(!isUnlocked())showLock('');}catch(e){}
+  try{if(window.ghInstallRefresh)window.ghInstallRefresh();}catch(e){}
+}
+window.ghWelcomeActive=ghWelcomeActive;
+window.ghWelcomeInstall=function(){
+  if(typeof window.ghInstallPrompt!=='function'){return;}
+  window.ghInstallPrompt(function(accepted){
+    if(accepted){ghWelcomeHide();ghAfterWelcome();}
+  });
+};
+(function(){
+  if(!ghStandalone())ghWelcomeShow();
+})();
+
+if(window.ghWelcomeActive&&window.ghWelcomeActive()){/* شاشة الترحيب ظاهرة - القفل بييجي بعدها */}else if(!isUnlocked()){showLock('');}
 
 /* ===== v33: تثبيت التطبيق على الموبايل (بعد فتح القفل بس) ===== */
 (function(){
@@ -1487,6 +1543,24 @@ if(!isUnlocked()){showLock('');}
       return;
     }
     showSheet();
+  };
+  window.ghInstallPrompt=function(cb){
+    cb=cb||function(){};
+    if(deferred&&deferred.prompt){
+      var p=deferred;deferred=null;
+      try{
+        p.prompt();
+        if(p.userChoice&&p.userChoice.then){
+          p.userChoice.then(function(r){
+            var acc=!!(r&&r.outcome==='accepted');
+            if(acc)installed=true;
+            refresh();cb(acc);
+          }).catch(function(){cb(false);});
+        }else{installed=true;refresh();cb(true);}
+      }catch(e){showSheet();cb(false);}
+      return;
+    }
+    showSheet();cb(false);
   };
   window.ghInstallSheetClose=function(){if(sheet)sheet.style.display='none';};
   if(btn){btn.addEventListener('click',function(e){e.preventDefault();window.ghInstallClick();});}
