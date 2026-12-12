@@ -1,23 +1,72 @@
-const CACHE = 'english-pro-v18';
-const FILES = ['index.html','manifest.json','grammar.html','lessons.json'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).catch(()=>{})));
-  self.skipWaiting();
+/* Ghazal service worker - v33
+   بيخزن هيكل التطبيق (الصفحة + المانيفست + الأيقونات) عشان يفتح من غير نت بعد أول زيارة. */
+const CACHE = 'ghazal-v33-1';
+const ASSETS = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-180.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(function (c) {
+        return Promise.all(ASSETS.map(function (u) {
+          return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+        }));
+      })
+      .then(function () { return self.skipWaiting(); })
+  );
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.map(k => k !== CACHE ? caches.delete(k) : null))));
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys()
+      .then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+          .map(function (k) { return caches.delete(k); }));
+      })
+      .then(function () { return self.clients.claim(); })
+  );
 });
-self.addEventListener('fetch', e => {
+
+self.addEventListener('fetch', function (e) {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req)
+        .then(function (resp) {
+          const copy = resp.clone();
+          caches.open(CACHE).then(function (c) { c.put('/index.html', copy); }).catch(function () {});
+          return resp;
+        })
+        .catch(function () {
+          return caches.match('/index.html').then(function (r) {
+            return r || caches.match('/');
+          });
+        })
+    );
+    return;
+  }
+
   e.respondWith(
-    caches.match(e.request).then(cached => {
-      const net = fetch(e.request).then(res => {
-        if(res.ok && e.request.url.includes('lessons.json')){
-          const clone = res.clone();
-          caches.open(CACHE).then(c => c.put(e.request, clone));
+    caches.match(req).then(function (hit) {
+      if (hit) return hit;
+      return fetch(req).then(function (resp) {
+        if (resp && resp.ok && resp.type === 'basic') {
+          const copy = resp.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
         }
-        return res;
-      }).catch(()=> cached);
-      return cached || net;
+        return resp;
+      });
     })
   );
 });
