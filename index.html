@@ -158,7 +158,7 @@ h1{text-align:center;font-size:26px}
 .vrow:active{background:#fef9c3}
 #lockView{position:fixed;inset:0;background:#0f0e2e;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
 .lock-card{width:100%;max-width:340px;background:#1e1b4b;border:3px solid #facc15;border-radius:18px;padding:22px;text-align:center}
-.lock-card .le{font-size:46px}
+.lock-card .lock-icon{display:block;margin:0 auto 8px;border-radius:14px}
 .lock-card h2{color:#facc15;font-size:26px;margin:4px 0 8px}
 .lock-card p{font-size:13px;line-height:1.9;color:#e5e7eb;font-weight:800;margin-bottom:14px}
 .lock-card input{width:100%;padding:13px;border-radius:10px;border:2px solid #facc15;font-weight:900;font-size:18px;text-align:center;background:#fff;color:#111}
@@ -405,18 +405,9 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 <div id="settingsView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">⚙️ الإعدادات</span><button onclick="showHome()">🏠</button></div>
 <div class="set-box">
-<h3>🔑 تغيير كلمة السر</h3>
-<label>كلمة السر الحالية</label><input id="pwCur" type="password" autocomplete="off">
-<label>كلمة السر الجديدة</label><input id="pwNew" type="password" autocomplete="off">
-<label>اكتب الجديدة تاني</label><input id="pwNew2" type="password" autocomplete="off">
-<button data-nosay onclick="saveNewPw()">حفظ كلمة السر الجديدة</button>
-<div class="set-msg" id="setMsg"></div>
-<div class="set-note">كلمة السر هنا بتتحفظ على الجهاز ده بس. لو عايز تغيّرها للناس كلها، لازم تتغيّر في ملف التطبيق نفسه.</div>
-</div>
-<div class="set-box">
 <h3>🔒 قفل التطبيق</h3>
 <button style="background:#dc2626" data-nosay onclick="lockNow()">اقفل التطبيق دلوقتي</button>
-<div class="set-note">هيطلب كلمة السر تاني أول ما تفتح التطبيق.</div>
+<div class="set-note">هيطلب كود التفعيل تاني. نفس الكود هيفضل مربوط بالجهاز ده، وهتحتاج نت وقت التفعيل.</div>
 </div>
 <div class="set-box">
 <h3>🗣️ صوت النطق والسرعة</h3>
@@ -468,12 +459,12 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 </div>
 <div id="lockView">
 <div class="lock-card">
-<div class="le">🌸</div>
+<img class="lock-icon" src="/icon-192.png" alt="" width="56" height="56">
 <h2>Ghazal</h2>
-<p>التطبيق ده محتاج كلمة سر.<br>لو مش معاك، اطلبها من صاحب التطبيق.</p>
-<input id="lockPw" type="password" placeholder="كلمة السر" autocomplete="current-password" inputmode="text">
-<button data-nosay onclick="tryUnlock()">افتح التطبيق 🔓</button>
-<div class="lock-msg" id="lockMsg"></div>
+<p>اكتب كود التفعيل اللي أخدته من صاحب التطبيق.<br>أول تفعيل محتاج نت والكود بيشتغل على جهاز واحد.</p>
+<form id="lockForm" data-nosay><input id="lockCode" type="text" dir="ltr" aria-label="كود التفعيل" placeholder="GZ-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" inputmode="text">
+<button id="lockSubmit" type="submit">فعّل التطبيق 🔓</button></form>
+<div class="lock-msg" id="lockMsg" role="status" aria-live="polite"></div>
 </div>
 </div>
 
@@ -1368,90 +1359,107 @@ document.getElementById('numsEn').innerHTML=numsEn.map(function(l){return '<butt
 document.getElementById('numsAr').innerHTML=numsAr.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'ar\');speakNum(\''+l+'\',\'ar\')">'+l+'</button>';}).join('');
 document.getElementById('tashKeys').innerHTML=tashList.map(function(t){return '<button data-nosay onclick="addTashkeel(\''+t+'\');speakTash(\''+t+'\')">'+t+'</button>';}).join('');
 
-/* ===== v30: قفل بكلمة سر ===== */
-function sha256hex(ascii){
-  function rrot(x,n){return (x>>>n)|(x<<(32-n));}
-  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
-  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-  var bytes=[],i,c;
-  for(i=0;i<ascii.length;i++){c=ascii.charCodeAt(i);
-    if(c<0x80){bytes.push(c);}
-    else if(c<0x800){bytes.push(0xc0|(c>>6),0x80|(c&63));}
-    else if(c<0x10000){bytes.push(0xe0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));}
-    else{bytes.push(0xf0|(c>>18),0x80|((c>>12)&63),0x80|((c>>6)&63),0x80|(c&63));}
-  }
-  var l=bytes.length*8;
-  bytes.push(0x80);
-  while(bytes.length%64!==56){bytes.push(0);}
-  var hi=Math.floor(l/4294967296),lo=l>>>0;
-  bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
-  var w=new Array(64),off,a,b,cc,d,e,f,g,h,S0,S1,ch,maj,t1,t2;
-  for(off=0;off<bytes.length;off+=64){
-    for(i=0;i<16;i++){w[i]=(bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3];}
-    for(i=16;i<64;i++){
-      S0=rrot(w[i-15],7)^rrot(w[i-15],18)^(w[i-15]>>>3);
-      S1=rrot(w[i-2],17)^rrot(w[i-2],19)^(w[i-2]>>>10);
-      w[i]=(w[i-16]+S0+w[i-7]+S1)|0;
+/* Ghazal: one activation per browser profile */
+var GZ_ENDPOINT='https://script.google.com/macros/s/AKfycbx64sK1cw2jm0amZaQH3CNEBXYK1nqK5KHlYADlCLS7GVWHJNrfymRam22pZyHBcDazAw/exec';
+var GZ_DEVICE_KEY='ghazal_device_v1', GZ_ACT_KEY='ghazal_activation_v1';
+var GZ_CODE_RE=/^GZ-[A-HJ-NP-Z2-9]{4}$/;
+var GZ_DEVICE_RE=/^[a-f0-9]{32}$/;
+var gzUnlocked=false, gzBusy=false, gzChecked=false, gzLocalReason='';
+var GZ_ERRORS={unknown:'كود غلط',used:'الكود ده مستخدم على جهاز تاني',stopped:'الكود ده متوقف',offline:'مفيش نت. شغّل النت وجرب تاني.',retry:'مش قادرين نتحقق من الكود دلوقتي. جرّب تاني.',storage:'التطبيق مش قادر يحفظ التفعيل. افتحه من الأيقونة وتأكد إن حفظ بيانات الموقع شغّال.'};
+function isUnlocked(){return gzUnlocked;}
+function gzMessage(text){var m=document.getElementById('lockMsg');if(m)m.textContent=text||'';}
+function showLock(msg,focus){
+  document.getElementById('lockView').style.display='flex';
+  var app=document.querySelector('.app');if(app)app.setAttribute('inert','');
+  gzMessage(msg);
+  if(focus){try{document.getElementById('lockCode').focus();}catch(e){}}
+}
+function hideLock(){
+  document.getElementById('lockView').style.display='none';
+  if(!ghWelcomeActive()){var app=document.querySelector('.app');if(app)app.removeAttribute('inert');}
+  gzMessage('');
+}
+function gzBusySet(on){
+  gzBusy=on;
+  document.getElementById('lockCode').disabled=on;
+  document.getElementById('lockSubmit').disabled=on;
+}
+function gzDevice(){
+  var id=localStorage.getItem(GZ_DEVICE_KEY);
+  if(GZ_DEVICE_RE.test(id||''))return id;
+  var a=crypto.getRandomValues(new Uint8Array(16));
+  id=Array.from(a,function(n){return n.toString(16).padStart(2,'0');}).join('');
+  localStorage.setItem(GZ_DEVICE_KEY,id);
+  return id;
+}
+function gzPrevious(){
+  try{
+    var saved=JSON.parse(localStorage.getItem(GZ_ACT_KEY)||'null');
+    if(saved&&GZ_CODE_RE.test(saved.code)&&GZ_DEVICE_RE.test(saved.device)&&saved.device===localStorage.getItem(GZ_DEVICE_KEY))return saved;
+  }catch(e){}
+  return null;
+}
+async function gzRequest(action,code,device){
+  if(navigator.onLine===false)return {ok:false,reason:'offline'};
+  var ac=new AbortController(), timeout=setTimeout(function(){ac.abort();},12000);
+  try{
+    var body=new URLSearchParams({action:action,code:code,device:device});
+    var r=await fetch(GZ_ENDPOINT,{method:'POST',body:body,credentials:'omit',redirect:'follow',signal:ac.signal});
+    if(!r.ok) return {ok:false,reason:'retry'};
+    var data=await r.json();
+    if(data&&data.ok===true)return {ok:true};
+    if(data&&['unknown','used','stopped','retry'].indexOf(data.reason)!==-1)return {ok:false,reason:data.reason};
+    return {ok:false,reason:'retry'};
+  }catch(e){return {ok:false,reason:navigator.onLine===false?'offline':'retry'};}
+  finally{clearTimeout(timeout);}
+}
+function gzAllow(){
+  gzLocalReason=''; gzUnlocked=true; hideLock();
+  if(window.ghInstallRefresh)window.ghInstallRefresh();
+}
+function gzDeny(reason){
+  gzLocalReason=reason;gzUnlocked=false;
+  try{stopMic();}catch(e){}
+  document.getElementById('lockCode').value='';
+  showLock(GZ_ERRORS[reason]||'');
+  if(window.ghInstallRefresh)window.ghInstallRefresh();
+}
+async function gzStart(){
+  if(gzChecked||gzBusy)return;gzChecked=true;
+  var saved=gzPrevious();
+  if(!saved){showLock('');return;}
+  gzAllow();
+  if(navigator.onLine!==false){
+    var r=await gzRequest('check',saved.code,saved.device);
+    var current=gzPrevious();
+    if(!r.ok && ['unknown','used','stopped'].indexOf(r.reason)!==-1 && current && current.code===saved.code && current.device===saved.device){
+      try{localStorage.removeItem(GZ_ACT_KEY);}catch(e){}
+      gzDeny(r.reason);
     }
-    a=H[0];b=H[1];cc=H[2];d=H[3];e=H[4];f=H[5];g=H[6];h=H[7];
-    for(i=0;i<64;i++){
-      S1=rrot(e,6)^rrot(e,11)^rrot(e,25);
-      ch=(e&f)^((~e)&g);
-      t1=(h+S1+ch+K[i]+w[i])|0;
-      S0=rrot(a,2)^rrot(a,13)^rrot(a,22);
-      maj=(a&b)^(a&cc)^(b&cc);
-      t2=(S0+maj)|0;
-      h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=b;b=a;a=(t1+t2)|0;
-    }
-    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
-  }
-  return H.map(function(x){return ('00000000'+((x>>>0).toString(16))).slice(-8);}).join('');
-}
-var PW_SALT='ghazal-v30-lock';
-var PWKEY='ghazal_pw_v1',UNLOCKKEY='ghazal_unlock_v1';
-var DEFAULT_PW_HASH='f9f8c4cc951ad1f98210f38d49127464dc48513a806ee29618a5d8271a06546d';
-function pwHash(pw){var h=PW_SALT+'::'+pw;for(var i=0;i<1500;i++){h=sha256hex(h+i);}return sha256hex(h);}
-function curHash(){try{return localStorage.getItem(PWKEY)||DEFAULT_PW_HASH;}catch(e){return DEFAULT_PW_HASH;}}
-function isUnlocked(){try{return localStorage.getItem(UNLOCKKEY)===curHash();}catch(e){return false;}}
-function showLock(msg){
-  var l=document.getElementById('lockView');if(!l)return;
-  l.style.display='flex';
-  var inp=document.getElementById('lockPw');if(inp){inp.value='';try{inp.focus();}catch(e){}}
-  var m=document.getElementById('lockMsg');if(m)m.textContent=msg||'';
-}
-function hideLock(){var l=document.getElementById('lockView');if(l)l.style.display='none';}
-function tryUnlock(){
-  var inp=document.getElementById('lockPw'),m=document.getElementById('lockMsg');
-  var pw=(inp&&inp.value)||'';
-  if(!pw){if(m)m.textContent='اكتب كلمة السر الأول';return;}
-  var h=pwHash(pw);
-  if(h===curHash()){
-    try{localStorage.setItem(UNLOCKKEY,h);}catch(e){}
-    if(m)m.textContent='';hideLock();
-    if(window.ghInstallRefresh)window.ghInstallRefresh();
-  }else{
-    if(m)m.textContent='كلمة السر غلط، جرب تاني';
-    if(inp){inp.value='';try{inp.focus();}catch(e){}}
   }
 }
-function lockNow(){try{localStorage.removeItem(UNLOCKKEY);}catch(e){}showLock('');if(window.ghInstallRefresh)window.ghInstallRefresh();}
-function saveNewPw(){
-  var m=document.getElementById('setMsg');
-  var cur=(document.getElementById('pwCur')||{}).value||'';
-  var n1=(document.getElementById('pwNew')||{}).value||'';
-  var n2=(document.getElementById('pwNew2')||{}).value||'';
-  if(pwHash(cur)!==curHash()){if(m){m.style.color='#dc2626';m.textContent='كلمة السر الحالية غلط';}return;}
-  if(n1.length<6){if(m){m.style.color='#dc2626';m.textContent='كلمة السر الجديدة لازم 6 حروف أو أرقام على الأقل';}return;}
-  if(n1!==n2){if(m){m.style.color='#dc2626';m.textContent='كلمتين السر الجديدة مش زي بعض';}return;}
-  var h=pwHash(n1);
-  try{localStorage.setItem(PWKEY,h);localStorage.setItem(UNLOCKKEY,h);}catch(e){}
-  document.getElementById('pwCur').value='';document.getElementById('pwNew').value='';document.getElementById('pwNew2').value='';
-  if(m){m.style.color='#16a34a';m.textContent='تم تغيير كلمة السر على الجهاز ده ✅';}
+async function tryUnlock(){
+  if(gzBusy)return;
+  var field=document.getElementById('lockCode');
+  var code=field.value.trim().toUpperCase().replace(/^(GZ)([A-HJ-NP-Z2-9]{4})$/,'$1-$2');
+  if(!GZ_CODE_RE.test(code)){gzMessage(GZ_ERRORS.unknown);return;}
+  if(navigator.onLine===false){gzMessage(GZ_ERRORS.offline);return;}
+  var device;
+  try{device=gzDevice();}catch(e){gzMessage(GZ_ERRORS.storage);return;}
+  gzBusySet(true); gzMessage('جاري التحقق من الكود…');
+  try{
+    var r=await gzRequest('activate',code,device);
+    if(!r.ok){gzMessage(GZ_ERRORS[r.reason]);return;}
+    try{localStorage.setItem(GZ_ACT_KEY,JSON.stringify({code:code,device:device}));}
+    catch(e){gzMessage(GZ_ERRORS.storage);return;}
+    field.value='';gzAllow();
+  }finally{gzBusySet(false);}
 }
-(function(){
-  var inp=document.getElementById('lockPw');
-  if(inp){inp.addEventListener('keypress',function(e){if(e.key==='Enter')tryUnlock();});}
-})();
+function lockNow(){
+  try{localStorage.removeItem(GZ_ACT_KEY);}catch(e){return;}
+  gzDeny('');
+}
+document.getElementById('lockForm').addEventListener('submit',function(e){e.preventDefault();tryUnlock();});
 
 function testSpeech(){
   var d=document.getElementById('speechDiag'),m=document.getElementById('speechMsg');
@@ -1498,7 +1506,7 @@ function ghWelcomeHide(){
   try{var a=document.querySelector('.app');if(a)a.removeAttribute('inert');}catch(e){}
 }
 function ghAfterWelcome(){
-  try{if(!isUnlocked())showLock('');}catch(e){}
+  gzStart();
   try{if(window.ghInstallRefresh)window.ghInstallRefresh();}catch(e){}
 }
 window.ghWelcomeActive=ghWelcomeActive;
@@ -1510,9 +1518,8 @@ window.ghWelcomeInstall=function(){
 };
 (function(){
   if(!ghStandalone())ghWelcomeShow();
+  else gzStart();
 })();
-
-if(window.ghWelcomeActive&&window.ghWelcomeActive()){/* شاشة الترحيب ظاهرة - القفل بييجي بعدها */}else if(!isUnlocked()){showLock('');}
 
 /* ===== v33: تثبيت التطبيق على الموبايل (بعد فتح القفل بس) ===== */
 (function(){
