@@ -1,8 +1,8 @@
-/* Ghazal service worker - v37
+/* Ghazal service worker - v38
    بيخزن هيكل التطبيق (الصفحة + المانيفست + الأيقونات) عشان يفتح من غير نت بعد أول زيارة.
-   v37: شاشة الترحيب والتثبيت (welcomeView) بقت جوه index.html، والكاش اتغير اسمه
-   كلها جوه index.html نفسه، فبقت متغطية بالكاش ده - والكاش اتغير اسمه عشان النسخة الجديدة تنزل. */
-const CACHE = 'ghazal-v37-1';
+   v38: قسم الفيديوهات اتضاف جوه index.html، والكاش اتغير اسمه عشان النسخة الجديدة تنزل.
+   الفيديوهات نفسها (/videos/) مش داخلة الكاش خالص - بتيجي من النت على طول عشان التطبيق يفضل صغير. */
+const CACHE = 'ghazal-v38-1';
 const ASSETS = [
   '/',
   '/index.html',
@@ -41,6 +41,9 @@ self.addEventListener('fetch', function (e) {
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
+
+  /* v38: الفيديوهات مش بتتخزن في الكاش - الطلب بيروح للنت على طول (واللي مش متوصل بالنت بياخد رسالة جوه التطبيق) */
+  if (url.pathname.indexOf('/videos/') === 0) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(
