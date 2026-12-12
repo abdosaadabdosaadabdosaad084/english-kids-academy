@@ -1,8 +1,8 @@
-/* Ghazal service worker - v36
+/* Ghazal service worker - v37
    بيخزن هيكل التطبيق (الصفحة + المانيفست + الأيقونات) عشان يفتح من غير نت بعد أول زيارة.
-   v36: شاشة خطة ٣٠ يوم (planView) بقت جوه index.html هي كمان، والكاش اتغير اسمه
+   v37: شاشة الترحيب والتثبيت (welcomeView) بقت جوه index.html، والكاش اتغير اسمه
    كلها جوه index.html نفسه، فبقت متغطية بالكاش ده - والكاش اتغير اسمه عشان النسخة الجديدة تنزل. */
-const CACHE = 'ghazal-v36-1';
+const CACHE = 'ghazal-v37-1';
 const ASSETS = [
   '/',
   '/index.html',
