@@ -286,7 +286,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V40 - Ghazal - تثبيت + تفعيل بكود + خطة ٣٠ يوم + محادثات + فيديوهات + نطق عربي</div>
+<div class="sub">V41 - Ghazal - أول درسين مجانيين + خطة ٣٠ يوم + محادثات + فيديوهات + نطق عربي</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-vid full" onclick="showVideos()">🎬 فيديوهات<br><span>٧ فيديوهات قصيرة - يوم بيوم</span></div>
@@ -1183,11 +1183,13 @@ function renderVerbs(){
 function renderGrammar(){
   document.getElementById('grammarProgress').innerHTML='📚 خلصت '+pCount('grammar')+' من '+GRAM.length+' درس &nbsp;|&nbsp; 🧩 التدريبات: '+gqAnswered()+' من '+gqTotal()+' (صح: '+gqScore()+')';
   var tabs=document.getElementById('lvTabs');
-  if(tabs){tabs.innerHTML=[['b','مبتدئ'],['m','متوسط'],['a','متقدم'],['v','🔤 الأفعال']].map(function(x){return '<button class="'+(gLevel===x[0]?'on':'')+'" onclick="setLevel(\''+x[0]+'\')">'+x[1]+'</button>';}).join('');}
+  if(tabs&&window.gzIsTrial&&window.gzIsTrial()){tabs.innerHTML='';}
+  else if(tabs){tabs.innerHTML=[['b','مبتدئ'],['m','متوسط'],['a','متقدم'],['v','🔤 الأفعال']].map(function(x){return '<button class="'+(gLevel===x[0]?'on':'')+'" onclick="setLevel(\''+x[0]+'\')">'+x[1]+'</button>';}).join('');}
   if(gLevel==='v'){renderVerbs();return;}
   var out=[];
   GRAM.forEach(function(g,i){
     if(g.lv!==gLevel)return;
+    try{if(window.gzHideLesson&&window.gzHideLesson(i))return;}catch(e){}
     var done=pDone('grammar',i);
     var h='<div class="grammar-card'+(done?' done':'')+'" data-gi="'+i+'">'+
       '<h3>'+esc(g.t)+'</h3>'+(done?'<span class="done-badge">✅ خلصته</span>':'')+
@@ -1427,6 +1429,7 @@ async function gzRequest(action,code,device){
 }
 function gzAllow(){
   gzLocalReason=''; gzUnlocked=true; hideLock();
+  try{if(window.ghTrialRefresh)window.ghTrialRefresh();}catch(e){}
   if(window.ghInstallRefresh)window.ghInstallRefresh();
 }
 function gzDeny(reason){
@@ -1434,12 +1437,13 @@ function gzDeny(reason){
   try{stopMic();}catch(e){}
   document.getElementById('lockCode').value='';
   showLock(GZ_ERRORS[reason]||'');
+  try{if(window.ghTrialRefresh)window.ghTrialRefresh();}catch(e){}
   if(window.ghInstallRefresh)window.ghInstallRefresh();
 }
 async function gzStart(){
   if(gzChecked||gzBusy)return;gzChecked=true;
   var saved=gzPrevious();
-  if(!saved){showLock('');return;}
+  if(!saved){if(window.ghTrialEnter){window.ghTrialEnter();}else{window.__gzNeedTrial=true;}return;}
   gzAllow();
   if(navigator.onLine!==false){
     var r=await gzRequest('check',saved.code,saved.device);
@@ -2196,6 +2200,7 @@ function renderPlan(){
   var h='';
   h+='<div class="plan-head"><div class="plan-day">يومك '+planArNum(day)+' من '+planArNum(PLAN_DAYS)+'</div>'+
      '<div class="plan-lv-chip">مستواك: '+esc(planLevelName(PLAN_ST.level))+' <button class="plan-mini" data-nosay onclick="ghPlanAskLevel()">غيّر</button></div></div>';
+  try{if(window.gzTrialNote)h+=window.gzTrialNote(day);}catch(e){}
   if(gap)h+='<div class="plan-wait">يوم '+planArNum(day)+' مستنيك - كمل من حيث وقفت، مفيش حاجة فاتت عليك</div>';
   if(PLAN_ST.win&&PLAN_ST.win===day-1)h+='<div class="plan-win">🎉 خلصت يوم '+planArNum(PLAN_ST.win)+'! يوم '+planArNum(day)+' فتح خلاص - ابدأه وقت ما تحب.</div>';
   if(PLAN_ST.win&&PLAN_ST.win===PLAN_DAYS)h+='<div class="plan-win">🎉 خلصت الـ٣٠ يوم كلهم! رجع أي يوم تحبه من المسار في أي وقت.</div>';
@@ -2422,6 +2427,149 @@ if(vidEl){
 window.addEventListener('online',vidOfflineNote);
 window.addEventListener('offline',function(){vidOfflineNote();});
 try{window.ghVideos={list:VIDEOS,open:ghVideoOpen,render:renderVideoList};}catch(e){}
+})();
+</script>
+
+<style>
+#trialBar{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#1e1b4b,#4c1d95);color:#fff;border:2px solid #fbbf24;display:none;text-align:right}
+#trialBar b{display:block;font-size:15px;color:#fbbf24;margin-bottom:4px}
+#trialBar span{display:block;font-size:12.5px;line-height:1.7;opacity:.92}
+#trialBar button{margin-top:10px;width:100%;padding:10px;border-radius:12px;border:0;background:#fbbf24;color:#1e1b4b;font-weight:900;font-size:14px}
+.plan-trial{margin:0 0 12px;padding:12px 14px;border-radius:16px;font-size:13px;line-height:1.7;text-align:right}
+.plan-trial.free{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46}
+.plan-trial.locked{background:#1e1b4b;border:2px solid #fbbf24;color:#fff}
+.plan-trial.locked b{display:block;color:#fbbf24;font-size:14px;margin-bottom:4px}
+.plan-trial.locked span{display:block;opacity:.9;font-size:12.5px}
+.plan-trial.locked button{margin-top:10px;width:100%;padding:11px;border-radius:12px;border:0;background:#fbbf24;color:#1e1b4b;font-weight:900;font-size:14px}
+#lockBack{display:none;margin-top:12px;width:100%;padding:10px;border-radius:12px;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;font-weight:800;font-size:13px}
+</style>
+<script>
+/* ===== v41: تجربة مجانية - أول درسين من غير كود ===== */
+(function(){
+'use strict';
+var FREE_DAYS=2;
+function el(id){return document.getElementById(id);}
+function trial(){try{return !isUnlocked();}catch(e){return false;}}
+function planState(){try{return (window.ghPlan&&ghPlan.state)||null;}catch(e){return null;}}
+function planDayNow(){var st=planState();return (st&&st.day)|0||1;}
+function freeSet(){
+  var f={g:[],c:[],v:[1,2]};
+  try{
+    var map=(window.ghPlan&&ghPlan.map)||[];
+    for(var d=1;d<=FREE_DAYS;d++){
+      for(var i=0;i<map.length;i++){
+        var p=map[i];
+        if(p&&p.day===d){
+          if(f.g.indexOf(p.gram)<0)f.g.push(p.gram);
+          if(f.c.indexOf(p.conv)<0)f.c.push(p.conv);
+          break;
+        }
+      }
+    }
+  }catch(e){}
+  return f;
+}
+window.gzFreeSet=freeSet;
+window.gzIsTrial=trial;
+window.gzFreeItem=function(k){
+  var f=freeSet();k=String(k==null?'':k);
+  if(k.indexOf('g:')===0)return f.g.indexOf(+k.slice(2))>=0;
+  if(k.indexOf('c:')===0)return f.c.indexOf(k.slice(2))>=0;
+  return false;
+};
+window.gzHideLesson=function(i){return trial()&&freeSet().g.indexOf(i)<0;};
+window.gzTrialNote=function(day){
+  if(!trial())return '';
+  if(day<=FREE_DAYS)return '<div class="plan-trial free">🎁 الدرس ده مجاني - القواعد والمحادثة والتمرين وفيديو اليوم مفتوحين من غير كود.</div>';
+  return '<div class="plan-trial locked"><b>🔒 الدرس التالت وباقي التطبيق بكود التفعيل</b>'
+    +'<span>خلصت الدرسين المجانيين. اكتب الكود عشان تكمّل المسار كله وكل أقسام التطبيق.</span>'
+    +'<button type="button" data-nosay onclick="ghTrialCode()">اكتب الكود 🔓</button></div>';
+};
+function needCode(msg){
+  if(!trial())return false;
+  showLock(msg||'ده محتاج كود التفعيل. أول درسين مجانيين بس.');
+  return true;
+}
+window.ghTrialCode=function(){
+  showLock('اكتب كود التفعيل اللي أخدته من صاحب التطبيق عشان تفتح التطبيق كله.');
+  var f=el('lockCode');if(f){try{f.focus();}catch(e){}}
+};
+function paint(){
+  var t=trial();
+  try{document.body.classList.toggle('trial-on',t);}catch(e){}
+  var bar=el('trialBar');if(bar)bar.style.display=t?'block':'none';
+  var back=el('lockBack');if(back)back.style.display=t?'block':'none';
+  if(t){
+    var st=planState();
+    if(st&&!st.level){try{if(window.ghPlanSetLevel)window.ghPlanSetLevel('mabadee');}catch(e){}}
+  }
+  try{
+    var pv=el('planView');
+    if(pv&&pv.style.display!=='none')renderPlan();
+  }catch(e){}
+  try{renderGrammar();}catch(e){}
+}
+window.ghTrialEnter=function(){try{hideLock();}catch(e){}paint();};
+window.ghTrialRefresh=paint;
+
+function wrap(name,gate){
+  var f=window[name];
+  if(typeof f!=='function')return;
+  window[name]=function(){if(trial()&&!gate.apply(this,arguments))return;return f.apply(this,arguments);};
+}
+var SECT='ده محتاج كود التفعيل. أول درسين مجانيين بس - اكتب الكود عشان تفتح التطبيق كله.';
+var LESSON='الدرس ده محتاج كود التفعيل. الدرسين الأول والتاني بس مجانيين.';
+['showBoard','showAssistant','showGrammar','showChallenge','showConversations','showImages',
+ 'showGallery','showCourse','showReview','showProgress','showSettings','showVideos'].forEach(function(k){
+  wrap(k,function(){needCode(SECT);return false;});
+});
+wrap('ghVideoOpen',function(n){
+  if((+n|0)<=FREE_DAYS)return true;
+  needCode('الفيديو ده محتاج كود التفعيل. فيديوهات أول درسين مفتوحين مجاناً.');
+  return false;
+});
+wrap('ghPlanOpen',function(){
+  if(planDayNow()<=FREE_DAYS)return true;
+  needCode(LESSON);return false;
+});
+wrap('ghPlanSetLevel',function(l){
+  if(String(l)==='mabadee')return true;
+  needCode('تغيير المستوى محتاج كود التفعيل. جرّب الدرسين المجانيين الأول.');return false;
+});
+wrap('startPractice',function(k){
+  if(window.gzFreeItem(k))return true;
+  needCode(LESSON);return false;
+});
+wrap('openConv',function(id){
+  if(window.gzFreeItem('c:'+id))return true;
+  needCode(LESSON);return false;
+});
+
+(function buildUi(){
+  function ready(){
+    var home=el('homeView');
+    if(home&&!el('trialBar')){
+      var d=document.createElement('div');
+      d.id='trialBar';
+      d.setAttribute('data-nosay','');
+      d.innerHTML='<b>🎁 أول درسين مجانيين</b>'
+        +'<span>الدرس الأول والتاني كاملين: القواعد والمحادثة والتمرين وفيديو اليوم. باقي التطبيق بيفتح بكود التفعيل.</span>'
+        +'<button type="button" data-nosay onclick="ghTrialCode()">عندي كود 🔓</button>';
+      home.insertBefore(d,home.firstChild);
+    }
+    var card=document.querySelector('#lockView .lock-card');
+    if(card&&!el('lockBack')){
+      var b=document.createElement('button');
+      b.id='lockBack';b.type='button';b.setAttribute('data-nosay','');
+      b.textContent='↩ رجوع للدروس المجانية';
+      b.onclick=function(){try{hideLock();}catch(e){}showHome();};
+      card.appendChild(b);
+    }
+    if(window.__gzNeedTrial){window.__gzNeedTrial=false;try{hideLock();}catch(e){}paint();}
+    paint();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
+})();
 })();
 </script>
 <div class="plan-bar" id="planBar" style="display:none"><span id="planBarLabel" class="plan-bar-lb"></span><button class="ok" data-nosay onclick="ghPlanDone()">✓ خلصت</button><button class="back" data-nosay onclick="ghPlanBack()">↩︎ خطتي</button></div>
