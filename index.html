@@ -302,6 +302,7 @@ body.plan-bar-on .app{padding-bottom:120px}
 .vp-box{width:100%;max-width:420px;background:#0f0e2e;border:3px solid #22d3ee;border-radius:18px;padding:10px;display:flex;flex-direction:column;max-height:96vh;overflow:hidden}
 .vp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:16px;margin-bottom:8px}
 .vp-head button{background:#facc15;color:#000;border:none;border-radius:10px;padding:8px 12px;font-family:'Cairo',sans-serif;font-weight:900;font-size:14px;cursor:pointer}
+.vp-head .vp-back{background:#22c55e;color:#04240f;min-height:44px;min-width:96px;font-size:16px}
 .vp-frame{display:flex;justify-content:center;align-items:center;background:#0f0e2e;border-radius:12px;overflow:hidden;flex:0 1 auto;min-height:0;width:100%}
 .vp-frame video{display:block;margin:0 auto;width:100%;max-width:calc((94vh - 140px) * 9 / 16);aspect-ratio:9/16;height:auto;max-height:calc(94vh - 140px);object-fit:contain;background:#0f0e2e}
 .vp-msg{display:none;margin-top:8px;background:#7f1d1d;color:#fee2e2;border:2px solid #ef4444;border-radius:12px;padding:10px;font-weight:900;font-size:13px;line-height:1.8;text-align:center}
@@ -2394,7 +2395,7 @@ badge();
 </script>
 <div id="videoPlayer" data-nosay>
 <div class="vp-box">
-<div class="vp-head"><span id="vpTitle">🎬</span><button type="button" data-nosay onclick="ghVideoClose()">✕ اقفل</button></div>
+<div class="vp-head"><button type="button" class="vp-back" data-nosay onclick="ghVideoBack()">‹ رجوع</button><span id="vpTitle">🎬</span><button type="button" data-nosay onclick="ghVideoBack()">✕ اقفل</button></div>
 <div class="vp-frame"><video id="vpVideo" controls playsinline preload="none" poster="" width="406" height="720"></video></div>
 <div id="vpMsg" class="vp-msg"></div>
 </div>
@@ -2753,5 +2754,43 @@ window.assistMicToggle=function(){
 })();
 </script>
 <div class="plan-bar" id="planBar" style="display:none"><span id="planBarLabel" class="plan-bar-lb"></span><button class="ok" data-nosay onclick="ghPlanDone()">✓ خلصت</button><button class="back" data-nosay onclick="ghPlanBack()">↩︎ خطتي</button></div>
+<script>
+/* ===== v47: الرجوع الصح - كل فيديو وكل صفحة بيسجلوا خطوة في هيستوري المتصفح،
+   والرجوع بيرجّع للصفحة اللي قبلها (الفيديوهات مثلاً) بدل ما يقفل التطبيق ===== */
+(function(){
+  'use strict';
+  var VIEWS=['videosView','boardEnView','boardArView','assistantView','convView','convItemView','imgView','challengeView','grammarView','galleryView','courseView','settingsView','practiceView','reviewView','progressView','planView'];
+  var depth=0;
+  function vis(id){var el=document.getElementById(id);if(!el)return false;try{return getComputedStyle(el).display!=='none';}catch(e){return false;}}
+  function playerOpen(){return vis('videoPlayer');}
+  function innerOpen(){for(var i=0;i<VIEWS.length;i++){if(vis(VIEWS[i]))return VIEWS[i];}return null;}
+  function key(){if(playerOpen())return 'video';var v=innerOpen();return v||'homeView';}
+  function push(){depth++;try{history.pushState({gz:depth},'');}catch(e){depth--;}}
+  window.addEventListener('popstate',function(){
+    if(depth>0)depth--;
+    if(playerOpen()){try{window.ghVideoClose();}catch(e){}return;}
+    if(innerOpen()){try{showHome();}catch(e){}return;}
+  });
+  /* زرار الرجوع اللي جوه المشغل: بيرجع خطوة في الهيستوري، ولو مفيش بيرجّع لصفحة الفيديوهات */
+  window.ghVideoBack=function(){
+    if(depth>0){try{history.back();return;}catch(e){}}
+    try{window.ghVideoClose();}catch(e){}
+    try{showVideos();}catch(e){}
+  };
+  var FNS=['showVideos','showBoard','showAssistant','showConversations','showImages','showChallenge','showGrammar','showGallery','showCourse','showSettings','showReview','showProgress','showPlan','ghVideoOpen'];
+  FNS.forEach(function(n){
+    var f=window[n];if(typeof f!=='function')return;
+    window[n]=function(){
+      var before=key();
+      var r=f.apply(this,arguments);
+      var after=key();
+      if(after===before||after==='homeView'||after==='welcomeView'||after==='lockView')return r;
+      if(before.indexOf('board')===0&&after.indexOf('board')===0)return r;
+      push();
+      return r;
+    };
+  });
+})();
+</script>
 </body>
 </html>
