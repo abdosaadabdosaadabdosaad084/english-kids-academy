@@ -83,7 +83,7 @@ h1{text-align:center;font-size:26px}
 .install-steps .n{display:inline-block;background:#facc15;color:#000;border-radius:8px;padding:0 8px;margin-left:6px}
 .install-steps .ic{font-size:18px}
 .install-card button{width:100%;margin-top:14px;padding:12px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:900;font-size:16px;font-family:'Cairo',sans-serif}
-.mic-live{font-size:13px;text-align:center;color:#4ade80;font-weight:900;margin:6px 0}
+.mic-live{font-size:13px;text-align:right;color:#9ca3af;font-weight:900;margin:2px 0;display:flex;align-items:center;gap:8px;flex:0 0 auto}.mic-live.on{color:#4ade80}.mic-btn{flex:0 0 auto;min-height:40px;min-width:120px;padding:0 12px;border-radius:12px;border:2px solid #4ade80;background:#052e16;color:#86efac;font-family:'Cairo',sans-serif;font-weight:900;font-size:14px}.mic-live.on .mic-btn{background:#dc2626;border-color:#dc2626;color:#fff}
 .row-scroll{display:flex;gap:6px;overflow-x:auto;padding:6px 2px}
 .row-scroll button{flex:0 0 52px;height:52px;border-radius:10px;border:none;font-weight:900;font-size:20px;color:#fff}
 .row-en button{background:#2563eb}.row-en-small button{background:#0e7490}.row-ar button{background:#d97706}.row-num-en button{background:#059669}.row-num-ar button{background:#dc2626}.row-tash button{background:#d97706;font-size:28px}
@@ -375,7 +375,7 @@ body.gate-on #lockView{display:none!important}
 </div>
 <div id="boardEnView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button class="on" data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
-<div class="mic-live" id="micEn">● المايك شغال - اتكلم انجليزي والكلام هيطلع انجليزي على السبورة فورا</div>
+<div class="mic-live" id="micEn"><button type="button" class="mic-btn" id="micBtnEn" data-nosay onclick="toggleMic('en')">🎤 ابدأ المايك</button><span id="micTxtEn">المايك واقف - دوس 🎤 وبعدها اتكلم انجليزي</span></div>
 <div class="voice-note" id="voiceNoteEn"></div>
 <div class="strips" id="stripsEn">
 <div class="row-scroll row-en" id="enKeys"></div>
@@ -388,7 +388,7 @@ body.gate-on #lockView{display:none!important}
 </div>
 <div id="boardArView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button class="on" data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
-<div class="mic-live" id="micAr">● المايك شغال - اتكلم عربي والكلام هيطلع عربي على السبورة فورا</div>
+<div class="mic-live" id="micAr"><button type="button" class="mic-btn" id="micBtnAr" data-nosay onclick="toggleMic('ar')">🎤 ابدأ المايك</button><span id="micTxtAr">المايك واقف - دوس 🎤 وبعدها اتكلم عربي</span></div>
 <div class="voice-note" id="voiceNoteAr"></div>
 <div class="strips" id="stripsAr">
 <div class="row-scroll row-ar" id="arKeys"></div>
@@ -550,7 +550,7 @@ window.CONV_DATA={"levels":[{"id":"mabadee","label":"مبادئ","conversations"
 <script>
 function hideAll(){['homeView','boardEnView','boardArView','assistantView','convView','convItemView','imgView','challengeView','grammarView','galleryView','courseView','settingsView','practiceView','reviewView','progressView','planView','videosView'].forEach(id=>document.getElementById(id).style.display='none');if(window.ghPlanBarHide)window.ghPlanBarHide();}
 function showHome(){stopMic();hideAll();document.getElementById('homeView').style.display='block';if(window.ghPracticeBadge)window.ghPracticeBadge();}
-function showBoard(which){hideAll();document.getElementById(which==='en'?'boardEnView':'boardArView').style.display='flex';SPEECH.refresh();fitCanvas(which);renderBoardText(which);startMicFor(which);}
+function showBoard(which){hideAll();document.getElementById(which==='en'?'boardEnView':'boardArView').style.display='flex';SPEECH.refresh();fitCanvas(which);renderBoardText(which);stopMic();}
 function showAssistant(){stopMic();hideAll();document.getElementById('assistantView').style.display='block';searchAssist();}
 function showConversations(){stopMic();hideAll();document.getElementById('convView').style.display='block';renderConvList();window.scrollTo(0,0);}
 function showImages(){stopMic();hideAll();document.getElementById('imgView').style.display='block';}
@@ -826,7 +826,7 @@ var SPEECH=(function(){
     if(!ok)return;
     text=String(text==null?'':text).replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ').trim();
     if(!text)return;
-    var active=wasActive();
+    var active=wasActive()&&!(priming&&!busy&&!queue.length);
     queue.length=0;
     if(active){try{speechSynthesis.cancel();noteCancel();}catch(e){}}
     queue.push({text:text,lang:(lang==='ar')?'ar':'en',rate:(opts&&opts.rate)||0,retry:true});
@@ -834,7 +834,7 @@ var SPEECH=(function(){
   }
   function sayList(list){
     if(!ok||!list||!list.length)return;
-    var active=wasActive(),added=0;
+    var active=wasActive()&&!(priming&&!busy&&!queue.length),added=0;
     queue.length=0;
     if(active){try{speechSynthesis.cancel();noteCancel();}catch(e){}}
     list.forEach(function(it){
@@ -1157,11 +1157,18 @@ setup('en');setup('ar');
 function addLetter(ch,w){insertAtCaret(w,ch);}
 function addTashkeel(t){if(!boardValue('ar'))return;insertAtCaret('ar',t);}
 /* ===== v32: المايك يقف وقت النطق عشان ما يسمعش صوت التطبيق (الصدى) ===== */
-let currentRec=null, currentBoard=null, baseEn='', baseAr='', micRunning=false, micSuspended=false, micResumeTimer=null, micDropped=0, recGen=0;
+let micQuick=0,micStartAt=0,currentRec=null, currentBoard=null, baseEn='', baseAr='', micRunning=false, micSuspended=false, micResumeTimer=null, micDropped=0, recGen=0;
 function micLog(m){try{console.log('[mic] '+m);}catch(e){}}
 function killRec(){var r=currentRec;currentRec=null;if(!r)return;try{r.onresult=null;r.onend=null;r.onerror=null;r.stop();}catch(e){}}
 function micSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
-function stopMic(){micRunning=false;micSuspended=false;if(micResumeTimer){clearTimeout(micResumeTimer);micResumeTimer=null;}recGen++;killRec();currentBoard=null;micLog('stopped');}
+function stopMic(){micRunning=false;micSuspended=false;if(micResumeTimer){clearTimeout(micResumeTimer);micResumeTimer=null;}recGen++;killRec();currentBoard=null;micQuick=0;micLog('stopped');updateMicUI();}
+function updateMicUI(msg){
+['en','ar'].forEach(function(w){var W=w==='en'?'En':'Ar';var box=document.getElementById('mic'+W),b=document.getElementById('micBtn'+W),t=document.getElementById('micTxt'+W);if(!box||!b||!t)return;
+var on=micRunning&&currentBoard===w;box.className='mic-live'+(on?' on':'');
+b.textContent=on?'⏹ وقّف المايك':'🎤 ابدأ المايك';
+t.textContent=(on&&!msg)?('● المايك شغال - اتكلم '+(w==='en'?'انجليزي':'عربي')+' والكلام هيطلع على السبورة'):(msg||('المايك واقف - دوس 🎤 وبعدها اتكلم '+(w==='en'?'انجليزي':'عربي')));});
+}
+function toggleMic(w){if(micRunning&&currentBoard===w){stopMic();}else{startMicFor(w);}}
 function createRecFor(which){
 let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR)return;
@@ -1178,16 +1185,15 @@ let base=which==='en'?baseEn:baseAr;
 if(final){let newText=(base?base+' ':'')+final.trim();setBoardText(which,newText);}
 else if(interim){setBoardText(which,(base?base+' ':'')+interim);}
 };
-rec.onend=function(){if(gen!==recGen)return;if(micRunning&&!micSuspended&&currentBoard===which){setTimeout(function(){if(gen===recGen&&micRunning&&!micSuspended)createRecFor(which);},300);}};
-rec.onerror=function(){if(gen!==recGen)return;if(micRunning&&!micSuspended&&currentBoard===which){setTimeout(function(){if(gen===recGen&&micRunning&&!micSuspended)createRecFor(which);},500);}};
-currentRec=rec;try{rec.start();micLog('listening ('+lang+')');}catch(e){micLog('start failed: '+e);}
+rec.onend=function(){if(gen!==recGen)return;if(micRunning&&!micSuspended&&currentBoard===which){if(Date.now()-micStartAt<1500){micQuick++;}else{micQuick=0;}if(micQuick>=3){stopMic();updateMicUI('المايك وقف لوحده - دوس 🎤 تاني');return;}setTimeout(function(){if(gen===recGen&&micRunning&&!micSuspended)createRecFor(which);},1000);}};
+rec.onerror=function(e){if(gen!==recGen)return;var er=e&&e.error;if(er==='not-allowed'||er==='service-not-allowed'||er==='audio-capture'||er==='language-not-supported'){stopMic();updateMicUI('المايك مش شغال - اسمح للمايك من إعدادات المتصفح');}};
+currentRec=rec;micStartAt=Date.now();try{rec.start();micLog('listening ('+lang+')');}catch(e){micLog('start failed: '+e);}
 }
 function startMicFor(which){
 stopMic();currentBoard=which;
-if(!micSupported()){document.getElementById(which==='en'?'micEn':'micAr').innerText='المايك مش مدعوم في المتصفح ده - استخدم Chrome';return;}
+if(!micSupported()){updateMicUI('المايك مش مدعوم في المتصفح ده - استخدم Chrome');return;}
 micRunning=true;
-if(SPEECH.isSpeaking()){micSuspended=true;micLog('suspended: app is speaking');resumeMicAfterSpeech();return;}
-createRecFor(which);
+createRecFor(which);updateMicUI();
 }
 function suspendMicForSpeech(){
 if(!micRunning)return;
@@ -1206,7 +1212,7 @@ micSuspended=false;
 if(currentBoard)createRecFor(currentBoard);
 },700);
 }
-if(SPEECH.ok&&SPEECH.on){SPEECH.on('start',suspendMicForSpeech);SPEECH.on('end',resumeMicAfterSpeech);}
+/* v51: المايك ما بيتوقفش ولا بيبدأ مع كل نطق */
 try{window.__ghazalMic={dropped:function(){return micDropped;},state:function(){return {running:micRunning,suspended:micSuspended,board:currentBoard};}};}catch(e){}
 // ===== الصور المطابقة - صور حقيقية لكل كلمة =====
 let U='https://images.unsplash.com/photo-';
