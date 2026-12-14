@@ -52,6 +52,12 @@ h1{text-align:center;font-size:26px}
 #boardArView .row-scroll.row-tash button{min-width:48px;font-size:27px}
 #boardArView .row-scroll.row-tash button span{font-family:'Cairo','Noto Naskh Arabic',sans-serif;line-height:1}
 #boardArView .tash-label{flex:0 0 auto;text-align:center;font-size:11px;font-weight:900;color:#facc15;margin:0}
+/* v49: الصفوف بتتحرك مع بعض كجدول واحد - سكرول واحد للكل */
+#boardEnView .strips,#boardArView .strips{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+#boardEnView .strips{direction:ltr}
+#boardArView .strips{direction:rtl}
+#boardEnView .strips::-webkit-scrollbar,#boardArView .strips::-webkit-scrollbar{display:none}
+#boardEnView .strips .row-scroll,#boardArView .strips .row-scroll{overflow:visible;flex:0 0 auto;width:max-content}
 #boardEnView .board-frame,#boardArView .board-frame{flex:1 1 auto;min-height:120px;display:flex;margin:0;padding:5px}
 #boardEnView .board-inner,#boardArView .board-inner{flex:1 1 auto;display:flex;flex-direction:column;width:100%}
 #boardEnView .boardInput,#boardArView .boardInput{flex:0 0 auto;height:40px;min-height:40px;max-height:40px;font-size:19px;padding:2px 8px}
@@ -371,9 +377,11 @@ body.gate-on #lockView{display:none!important}
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button class="on" data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micEn">● المايك شغال - اتكلم انجليزي والكلام هيطلع انجليزي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteEn"></div>
+<div class="strips" id="stripsEn">
 <div class="row-scroll row-en" id="enKeys"></div>
 <div class="row-scroll row-en-small" id="enSmall"></div>
 <div class="row-scroll row-num row-num-en" id="numsEn"></div>
+</div>
 <div class="board-frame"><div class="board-inner"><textarea id="textEn" class="boardInput" dir="ltr" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالإنجليزي - دوس على الحروف"></textarea><div class="trace-wrap"><canvas id="guideEn" width="400" height="200"></canvas><canvas id="canvasEn" width="400" height="200"></canvas></div></div></div>
 <div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('en')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('en')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button></div>
 <div class="caret-row"><button data-nosay onclick="caretMove('en',-1)">◀ شمال</button><button data-nosay onclick="caretMove('en',1)">يمين ▶</button><button data-nosay onclick="caretTo('en',0)">البداية</button><button data-nosay onclick="caretTo('en',-1)">النهاية</button><button data-nosay onclick="toggleKb('en')">كيبورد</button></div>
@@ -382,10 +390,12 @@ body.gate-on #lockView{display:none!important}
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button class="on" data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micAr">● المايك شغال - اتكلم عربي والكلام هيطلع عربي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteAr"></div>
+<div class="strips" id="stripsAr">
 <div class="row-scroll row-ar" id="arKeys"></div>
-<div class="tash-label">التشكيل</div>
 <div class="row-scroll row-tash" id="tashKeys"></div>
 <div class="row-scroll row-num row-num-ar" id="numsAr"></div>
+</div>
+<div class="tash-label">التشكيل</div>
 <div class="board-frame"><div class="board-inner"><textarea id="textAr" class="boardInput" dir="rtl" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالعربي - دوس على الحروف"></textarea><div class="trace-wrap"><canvas id="guideAr" width="400" height="200"></canvas><canvas id="canvasAr" width="400" height="200"></canvas></div></div></div>
 <div class="tools"><button style="background:#059669;color:#fff" data-nosay onclick="speakBoard('ar')">عربي 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('ar')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('ar')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('ar')">مسح 🗑️</button></div>
 <div class="caret-row"><button data-nosay onclick="caretMove('ar',-1)">◀ شمال</button><button data-nosay onclick="caretMove('ar',1)">يمين ▶</button><button data-nosay onclick="caretTo('ar',0)">البداية</button><button data-nosay onclick="caretTo('ar',-1)">النهاية</button><button data-nosay onclick="toggleKb('ar')">كيبورد</button></div>
@@ -720,7 +730,7 @@ var SPEECH=(function(){
     if(!voices.length)return;
     if(!best('en'))setNote('voiceNoteEn','مفيش صوت انجليزي متسطب على الجهاز - بننطق بأقرب صوت موجود. نزّل صوت انجليزي من إعدادات الجهاز (Google TTS) عشان النطق يبقى صح.','warn');
     else setNote('voiceNoteEn','','');
-    if(!best('ar'))setNote('voiceNoteAr','مفيش صوت عربي متسطب على الجهاز - بننطق بأقرب صوت موجود. نزّل صوت عربي من إعدادات الموبايل (Google TTS ثم العربية) عشان النطق العربي يبقى صح.','warn');
+    if(!best('ar'))setNote('voiceNoteAr','مفيش صوت عربي متسطب على الموبايل - بننطق بأقرب صوت موجود. عشان النطق العربي يبقى صح: إعدادات الموبايل ← اللغة والإدخال ← تحويل النص لكلام ← Google TTS ← نزّل العربية، وبعدها اقفل التطبيق وافتحه تاني.','warn');
     else setNote('voiceNoteAr','','');
   }
   function refresh(){
