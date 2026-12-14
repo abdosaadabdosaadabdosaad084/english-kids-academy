@@ -47,6 +47,7 @@ h1{text-align:center;font-size:26px}
 #boardEnView .row-scroll button.lk{min-width:52px;padding:0 5px}
 #boardEnView .row-scroll button.lk b{font-size:20px;font-weight:900;line-height:1}
 #boardEnView .row-scroll button.lk i{font-size:12px;font-style:normal;font-weight:900;opacity:.82;line-height:1}
+#boardEnView .row-scroll.row-en button,#boardEnView .row-scroll.row-en-small button{min-width:46px;padding:0 4px;font-size:21px}
 #boardEnView .row-scroll.row-num button,#boardArView .row-scroll.row-num button{min-width:33px;padding:0 2px;font-size:17px}
 #boardArView .row-scroll.row-tash button{min-width:48px;font-size:27px}
 #boardArView .row-scroll.row-tash button span{font-family:'Cairo','Noto Naskh Arabic',sans-serif;line-height:1}
@@ -351,9 +352,10 @@ body.gate-on #lockView{display:none!important}
 <div class="mic-live" id="micEn">● المايك شغال - اتكلم انجليزي والكلام هيطلع انجليزي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteEn"></div>
 <div class="row-scroll row-en" id="enKeys"></div>
+<div class="row-scroll row-en-small" id="enSmall"></div>
 <div class="row-scroll row-num row-num-en" id="numsEn"></div>
 <div class="board-frame"><div class="board-inner"><textarea id="textEn" class="boardInput" dir="ltr" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالإنجليزي - دوس على الحروف"></textarea><div class="trace-wrap"><canvas id="guideEn" width="400" height="200"></canvas><canvas id="canvasEn" width="400" height="200"></canvas></div></div></div>
-<div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('en')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('en')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button><button style="background:#0ea5e9;color:#fff" data-nosay id="enCaseBtn" onclick="toggleEnCase()">Aa</button></div>
+<div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('en')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('en')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button></div>
 <div class="caret-row"><button data-nosay onclick="caretMove('en',-1)">◀ شمال</button><button data-nosay onclick="caretMove('en',1)">يمين ▶</button><button data-nosay onclick="caretTo('en',0)">البداية</button><button data-nosay onclick="caretTo('en',-1)">النهاية</button><button data-nosay onclick="toggleKb('en')">كيبورد</button></div>
 </div>
 <div id="boardArView" style="display:none">
@@ -1465,20 +1467,9 @@ function speakNum(ch,w){
 }
 function speakTash(t){if(!SPEECH.ok)return;sayText(TASH_NAMES[t]||'تشكيل','ar',0.9);}
 document.getElementById('arKeys').innerHTML=arLetters.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'ar\');speakLetter(\''+l+'\',\'ar\')">'+l+'</button>';}).join('');
-/* v44: صف واحد للحروف - كل زرار فيه الكبير والصغير مع بعض، وزراية Aa/aa بتحدد اللي بيتكتب */
-let enCase='upper';
-function renderEnKeys(){
-  let box=document.getElementById('enKeys'); if(!box)return;
-  box.innerHTML=enLetters.map(function(L){
-    let cap=L, sm=L.toLowerCase();
-    let ins=(enCase==='upper')?cap:sm, other=(enCase==='upper')?sm:cap;
-    return '<button class="lk" data-nosay onclick="addLetter(\''+ins+'\',\'en\');speakLetter(\''+ins+'\',\'en\')"><b>'+ins+'</b><i>'+other+'</i></button>';
-  }).join('');
-  let btn=document.getElementById('enCaseBtn');
-  if(btn){btn.textContent=(enCase==='upper')?'Aa':'aa';btn.title=(enCase==='upper')?'بيكتب كابيتال - دوس عشان يكتب سمول':'بيكتب سمول - دوس عشان يكتب كابيتال';}
-}
-function toggleEnCase(){enCase=(enCase==='upper')?'lower':'upper';renderEnKeys();}
-renderEnKeys();
+/* v45: صف كابيتال لوحده، وتحته صف سمول لوحده، وتحته الأرقام - والحرف الكبير واخد باقي الشاشة */
+document.getElementById('enKeys').innerHTML=enLetters.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'en\');speakLetter(\''+l+'\',\'en\')">'+l+'</button>';}).join('');
+document.getElementById('enSmall').innerHTML=enSmall.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'en\');speakLetter(\''+l+'\',\'en\')">'+l+'</button>';}).join('');
 document.getElementById('numsEn').innerHTML=numsEn.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'en\');speakNum(\''+l+'\',\'en\')">'+l+'</button>';}).join('');
 document.getElementById('numsAr').innerHTML=numsAr.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'ar\');speakNum(\''+l+'\',\'ar\')">'+l+'</button>';}).join('');
 /* v44: التشكيل بيتعرض على دايرة منقوطة عشان يبان - اللي بيتكتب هو الحركة لوحدها */
