@@ -260,7 +260,7 @@ body.plan-bar-on .app{padding-bottom:120px}
 .vid-off{background:#7f1d1d;color:#fee2e2;border:2px solid #ef4444;border-radius:12px;padding:10px;font-weight:900;font-size:13px;line-height:1.8;margin-bottom:10px;text-align:center}
 .vid-item{display:flex;align-items:center;gap:10px;background:#1e1b4b;border:2px solid #22d3ee;border-radius:14px;padding:8px;margin-bottom:10px}
 .vid-thumb{position:relative;width:64px;height:114px;border-radius:10px;overflow:hidden;background:#0f0e2e;flex:0 0 auto}
-.vid-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vid-thumb img{width:100%;height:100%;object-fit:contain;display:block;background:#0f0e2e}
 .vid-thumb.vid-noimg{background:#0f0e2e}
 .vid-dur{position:absolute;bottom:4px;left:4px;right:4px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:900;text-align:center;border-radius:6px;padding:1px 0}
 .vid-info{flex:1 1 auto;min-width:0}
@@ -277,8 +277,8 @@ body.plan-bar-on .app{padding-bottom:120px}
 .vp-box{width:100%;max-width:420px;background:#0f0e2e;border:3px solid #22d3ee;border-radius:18px;padding:10px;display:flex;flex-direction:column;max-height:96vh;overflow:hidden}
 .vp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:16px;margin-bottom:8px}
 .vp-head button{background:#facc15;color:#000;border:none;border-radius:10px;padding:8px 12px;font-family:'Cairo',sans-serif;font-weight:900;font-size:14px;cursor:pointer}
-.vp-frame{display:flex;justify-content:center;background:#000;border-radius:12px;overflow:hidden;flex:0 1 auto;min-height:0}
-.vp-frame video{display:block;width:auto;max-width:100%;height:auto;max-height:calc(94vh - 140px);aspect-ratio:9/16;object-fit:contain;background:#000}
+.vp-frame{display:flex;justify-content:center;align-items:center;background:#0f0e2e;border-radius:12px;overflow:hidden;flex:0 1 auto;min-height:0;width:100%}
+.vp-frame video{display:block;margin:0 auto;width:100%;max-width:calc((94vh - 140px) * 9 / 16);aspect-ratio:9/16;height:auto;max-height:calc(94vh - 140px);object-fit:contain;background:#0f0e2e}
 .vp-msg{display:none;margin-top:8px;background:#7f1d1d;color:#fee2e2;border:2px solid #ef4444;border-radius:12px;padding:10px;font-weight:900;font-size:13px;line-height:1.8;text-align:center}
 .vp-retry{display:block;width:100%;margin-top:8px;background:#22c55e;color:#fff;border:none;border-radius:10px;padding:11px;font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;cursor:pointer}
 body.vp-on{overflow:hidden}
@@ -2335,7 +2335,7 @@ var VIDEOS=[
   {n:2,slug:'day2-morning',title:'روتين الصبح',dur:'٠:٢١'},
   {n:3,slug:'day3-street',title:'الشارع',dur:'٠:٢٠'},
   {n:4,slug:'day4-feelings',title:'المشاعر',dur:'٠:١٩'},
-  {n:5,slug:'day5-clothes',title:'الهدوم',dur:'٠:١٩'},
+  {n:5,slug:'day5-clothes',title:'الهدوم',dur:'٠:١٨'},
   {n:6,slug:'day6-nature',title:'الجنينة والطبيعة',dur:'٠:١٩'},
   {n:7,slug:'day7-manners',title:'التحية والأدب',dur:'٠:٢٠'},
   {n:8,grp:'reel',grpTitle:'📱 ريلز من صفحتي على فيسبوك',slug:'reel-emtahen-dog-ball-apple',title:'امتحن طفلك',titleEn:'Dog / Ball / Apple',dur:'٠:٢٨',sub:'ريل من صفحة فيسبوك'},
