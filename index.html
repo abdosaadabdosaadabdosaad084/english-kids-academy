@@ -36,21 +36,29 @@ h1{text-align:center;font-size:26px}
 .board-tabs button{padding:7px 10px;border-radius:10px;border:2px solid #facc15;background:#1e1b4b;color:#facc15;font-family:'Cairo',sans-serif;font-weight:900;font-size:12px;cursor:pointer}
 .board-tabs button.on{background:#facc15;color:#1e1b4b}
 /* v43: السبورة شاشة كاملة - كل حاجة في شاشة واحدة من غير سكرول */
-#boardEnView,#boardArView{position:fixed;inset:0;z-index:900;background:#0f0e2e;flex-direction:column;gap:6px;padding:8px 8px 10px;overflow:hidden;box-sizing:border-box}
-#boardEnView>.topbar,#boardArView>.topbar{margin:0;flex:0 0 auto;padding:6px 8px}
-#boardEnView .mic-live,#boardArView .mic-live{margin:0;font-size:11.5px;flex:0 0 auto}
+/* v44: السبورة شاشة واحدة مش متقسمة - صف حروف واحد رفيع فوق، والحرف الكبير واخد باقي الشاشة */
+#boardEnView,#boardArView{position:fixed;inset:0;z-index:900;background:#0f0e2e;flex-direction:column;gap:5px;padding:6px 6px 8px;overflow:hidden;box-sizing:border-box}
+#boardEnView>.topbar,#boardArView>.topbar{margin:0;flex:0 0 auto;padding:5px 6px}
+#boardEnView .mic-live,#boardArView .mic-live{margin:0;font-size:11px;flex:0 0 auto}
 #boardEnView .voice-note,#boardArView .voice-note{flex:0 0 auto;margin:0}
-#boardEnView .row-scroll,#boardArView .row-scroll{display:grid;grid-template-columns:repeat(auto-fit,minmax(29px,1fr));gap:3px;padding:0;overflow:visible;flex:0 0 auto}
-#boardEnView .row-scroll button,#boardArView .row-scroll button{flex:none;width:auto;height:auto;min-height:29px;font-size:16px;padding:4px 0;border-radius:7px}
-#boardEnView .board-frame,#boardArView .board-frame{flex:1 1 auto;min-height:140px;display:flex;margin:0;padding:6px}
+#boardEnView .row-scroll,#boardArView .row-scroll{display:flex;flex:0 0 auto;gap:4px;overflow-x:auto;overflow-y:hidden;padding:0 0 2px;margin:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#boardEnView .row-scroll::-webkit-scrollbar,#boardArView .row-scroll::-webkit-scrollbar{display:none}
+#boardEnView .row-scroll button,#boardArView .row-scroll button{flex:0 0 auto;width:auto;height:46px;min-height:46px;font-size:20px;padding:0 9px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:2px}
+#boardEnView .row-scroll button.lk{min-width:52px;padding:0 5px}
+#boardEnView .row-scroll button.lk b{font-size:20px;font-weight:900;line-height:1}
+#boardEnView .row-scroll button.lk i{font-size:12px;font-style:normal;font-weight:900;opacity:.82;line-height:1}
+#boardEnView .row-scroll.row-num button,#boardArView .row-scroll.row-num button{min-width:33px;padding:0 2px;font-size:17px}
+#boardArView .row-scroll.row-tash button{min-width:48px;font-size:27px}
+#boardArView .row-scroll.row-tash button span{font-family:'Cairo','Noto Naskh Arabic',sans-serif;line-height:1}
+#boardArView .tash-label{flex:0 0 auto;text-align:center;font-size:11px;font-weight:900;color:#facc15;margin:0}
+#boardEnView .board-frame,#boardArView .board-frame{flex:1 1 auto;min-height:120px;display:flex;margin:0;padding:5px}
 #boardEnView .board-inner,#boardArView .board-inner{flex:1 1 auto;display:flex;flex-direction:column;width:100%}
-#boardEnView .boardInput,#boardArView .boardInput{flex:0 0 auto;height:48px;min-height:48px;max-height:48px;font-size:22px;padding:4px 8px}
-#boardEnView .trace-wrap,#boardArView .trace-wrap{flex:1 1 auto;height:auto;min-height:100px}
-#boardEnView .tools,#boardArView .tools,#boardEnView .caret-row,#boardArView .caret-row{flex:0 0 auto;margin:0;gap:5px}
-#boardEnView .tools button,#boardArView .tools button{padding:8px 4px;font-size:13px}
-#boardEnView .caret-row button,#boardArView .caret-row button{padding:6px 2px;font-size:12px}
-#boardEnView .caret-row,#boardArView .caret-row{display:grid;grid-template-columns:repeat(5,1fr)}
-#boardArView>div[style*='التشكيل']{font-size:11px;margin:0!important}
+#boardEnView .boardInput,#boardArView .boardInput{flex:0 0 auto;height:40px;min-height:40px;max-height:40px;font-size:19px;padding:2px 8px}
+#boardEnView .trace-wrap,#boardArView .trace-wrap{flex:1 1 auto;height:auto;min-height:90px}
+#boardEnView .tools,#boardArView .tools{flex:0 0 auto;margin:0;gap:4px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+#boardEnView .tools button,#boardArView .tools button{padding:9px 2px;font-size:12px}
+#boardEnView .caret-row,#boardArView .caret-row{flex:0 0 auto;margin:0;gap:4px;display:grid;grid-template-columns:repeat(5,1fr)}
+#boardEnView .caret-row button,#boardArView .caret-row button{padding:7px 2px;font-size:12px}
 .assist-mic{flex:0 0 auto;background:#1e1b4b;color:#facc15;border:2px solid #facc15;border-radius:12px;padding:0 10px;font-size:13px;font-family:'Cairo',sans-serif;font-weight:900;cursor:pointer;white-space:nowrap}
 .assist-mic.on{background:#dc2626;color:#fff;border-color:#dc2626}
 .assist-mic-msg{background:#7f1d1d;color:#fee2e2;border:2px solid #ef4444;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12.5px;margin-bottom:10px;text-align:center}
@@ -343,23 +351,23 @@ body.gate-on #lockView{display:none!important}
 <div class="mic-live" id="micEn">● المايك شغال - اتكلم انجليزي والكلام هيطلع انجليزي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteEn"></div>
 <div class="row-scroll row-en" id="enKeys"></div>
-<div class="row-scroll row-en-small" id="enSmall"></div>
+<div class="row-scroll row-num row-num-en" id="numsEn"></div>
 <div class="board-frame"><div class="board-inner"><textarea id="textEn" class="boardInput" dir="ltr" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالإنجليزي - دوس على الحروف"></textarea><div class="trace-wrap"><canvas id="guideEn" width="400" height="200"></canvas><canvas id="canvasEn" width="400" height="200"></canvas></div></div></div>
-<div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('en')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('en')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button></div>
+<div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('en')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('en')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button><button style="background:#0ea5e9;color:#fff" data-nosay id="enCaseBtn" onclick="toggleEnCase()">Aa</button></div>
 <div class="caret-row"><button data-nosay onclick="caretMove('en',-1)">◀ شمال</button><button data-nosay onclick="caretMove('en',1)">يمين ▶</button><button data-nosay onclick="caretTo('en',0)">البداية</button><button data-nosay onclick="caretTo('en',-1)">النهاية</button><button data-nosay onclick="toggleKb('en')">كيبورد</button></div>
-<div class="row-scroll row-num-en" id="numsEn"></div>
 </div>
 <div id="boardArView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button class="on" data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micAr">● المايك شغال - اتكلم عربي والكلام هيطلع عربي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteAr"></div>
 <div class="row-scroll row-ar" id="arKeys"></div>
+<div class="tash-label">التشكيل</div>
+<div class="row-scroll row-tash" id="tashKeys"></div>
+<div class="row-scroll row-num row-num-ar" id="numsAr"></div>
 <div class="board-frame"><div class="board-inner"><textarea id="textAr" class="boardInput" dir="rtl" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالعربي - دوس على الحروف"></textarea><div class="trace-wrap"><canvas id="guideAr" width="400" height="200"></canvas><canvas id="canvasAr" width="400" height="200"></canvas></div></div></div>
 <div class="tools"><button style="background:#059669;color:#fff" data-nosay onclick="speakBoard('ar')">عربي 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('ar')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('ar')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('ar')">مسح 🗑️</button></div>
 <div class="caret-row"><button data-nosay onclick="caretMove('ar',-1)">◀ شمال</button><button data-nosay onclick="caretMove('ar',1)">يمين ▶</button><button data-nosay onclick="caretTo('ar',0)">البداية</button><button data-nosay onclick="caretTo('ar',-1)">النهاية</button><button data-nosay onclick="toggleKb('ar')">كيبورد</button></div>
-<div class="row-scroll row-num-ar" id="numsAr"></div>
-<div style="text-align:center;font-weight:900;color:#facc15;margin-top:6px">التشكيل - خانة زي اللي تحت بالظبط</div>
-<div class="row-scroll row-tash" id="tashKeys"></div>
+
 </div>
 <div id="assistantView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">المساعد - شرح جوجل</span><button onclick="showHome()">🏠</button></div>
@@ -1008,11 +1016,17 @@ function drawGuide(w){
   cx.clearRect(0,0,g.width,g.height);
   let txt=String(boardValue(w)||'').replace(/[\r\n]+/g,' ').replace(/\s+$/,'');
   if(!txt)return;
-  cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#9ca3af';
+  cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle='#9ca3af';
   cx.direction=(w==='ar')?'rtl':'ltr';
-  let size=150;
-  for(;size>24;size-=6){cx.font='900 '+size+'px "Cairo",sans-serif';if(cx.measureText(txt).width<=g.width-24)break;}
-  cx.fillText(txt,g.width/2,g.height/2);
+  /* v44: الحرف يكبر لآخر الشاشة - بيقف عند أول مقاس يدخل العرض والطول */
+  let maxW=g.width-14, maxH=g.height-10, asc=0, desc=0, size=Math.max(60,Math.round(g.height*1.25));
+  for(;size>18;size-=4){
+    cx.font='900 '+size+'px "Cairo",sans-serif';
+    let m=cx.measureText(txt);
+    asc=(m.actualBoundingBoxAscent||size*0.72); desc=(m.actualBoundingBoxDescent||size*0.2);
+    if(m.width<=maxW && (asc+desc)<=maxH)break;
+  }
+  cx.fillText(txt,g.width/2,(g.height+asc-desc)/2);
 }
 function setBoardText(w,txt){let el=boardInput(w);if(!el)return;el.value=String(txt==null?'':txt);setCaret(w,el.value.length);renderBoardText(w);}
 function insertAtCaret(w,ch){let el=boardInput(w);if(!el)return;let v=el.value;let s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;el.value=v.slice(0,s)+ch+v.slice(d);setCaret(w,s+String(ch).length);renderBoardText(w);}
@@ -1451,11 +1465,24 @@ function speakNum(ch,w){
 }
 function speakTash(t){if(!SPEECH.ok)return;sayText(TASH_NAMES[t]||'تشكيل','ar',0.9);}
 document.getElementById('arKeys').innerHTML=arLetters.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'ar\');speakLetter(\''+l+'\',\'ar\')">'+l+'</button>';}).join('');
-document.getElementById('enKeys').innerHTML=enLetters.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'en\');speakLetter(\''+l+'\',\'en\')">'+l+'</button>';}).join('');
-document.getElementById('enSmall').innerHTML=enSmall.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'en\');speakLetter(\''+l+'\',\'en\')">'+l+'</button>';}).join('');
+/* v44: صف واحد للحروف - كل زرار فيه الكبير والصغير مع بعض، وزراية Aa/aa بتحدد اللي بيتكتب */
+let enCase='upper';
+function renderEnKeys(){
+  let box=document.getElementById('enKeys'); if(!box)return;
+  box.innerHTML=enLetters.map(function(L){
+    let cap=L, sm=L.toLowerCase();
+    let ins=(enCase==='upper')?cap:sm, other=(enCase==='upper')?sm:cap;
+    return '<button class="lk" data-nosay onclick="addLetter(\''+ins+'\',\'en\');speakLetter(\''+ins+'\',\'en\')"><b>'+ins+'</b><i>'+other+'</i></button>';
+  }).join('');
+  let btn=document.getElementById('enCaseBtn');
+  if(btn){btn.textContent=(enCase==='upper')?'Aa':'aa';btn.title=(enCase==='upper')?'بيكتب كابيتال - دوس عشان يكتب سمول':'بيكتب سمول - دوس عشان يكتب كابيتال';}
+}
+function toggleEnCase(){enCase=(enCase==='upper')?'lower':'upper';renderEnKeys();}
+renderEnKeys();
 document.getElementById('numsEn').innerHTML=numsEn.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'en\');speakNum(\''+l+'\',\'en\')">'+l+'</button>';}).join('');
 document.getElementById('numsAr').innerHTML=numsAr.map(function(l){return '<button data-nosay onclick="addLetter(\''+l+'\',\'ar\');speakNum(\''+l+'\',\'ar\')">'+l+'</button>';}).join('');
-document.getElementById('tashKeys').innerHTML=tashList.map(function(t){return '<button data-nosay onclick="addTashkeel(\''+t+'\');speakTash(\''+t+'\')">'+t+'</button>';}).join('');
+/* v44: التشكيل بيتعرض على دايرة منقوطة عشان يبان - اللي بيتكتب هو الحركة لوحدها */
+document.getElementById('tashKeys').innerHTML=tashList.map(function(t){return '<button class="tsh" data-nosay onclick="addTashkeel(\''+t+'\');speakTash(\''+t+'\')"><span>\u25CC'+t+'</span></button>';}).join('');
 
 /* Ghazal: one activation per browser profile */
 var GZ_ENDPOINT='https://script.google.com/macros/s/AKfycbx64sK1cw2jm0amZaQH3CNEBXYK1nqK5KHlYADlCLS7GVWHJNrfymRam22pZyHBcDazAw/exec';
