@@ -22,7 +22,7 @@ h1{text-align:center;font-size:26px}
 .sub{text-align:center;color:#facc15;font-weight:800;font-size:13px;margin:4px 0 10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{border-radius:14px;padding:14px 6px;text-align:center;font-weight:900;font-size:18px;line-height:1.35;cursor:pointer;min-height:90px;display:flex;flex-direction:column;justify-content:center}
-.c-en{background:#2563eb}.c-ar{background:#059669}.c-assist{background:#8b5cf6}.c-gram{background:#dc2626}.c-game{background:#2563eb}.c-conv{background:#059669}.c-img{background:#059669}.c-gal{background:#d97706}.c-course{background:#ec4899}
+.c-en{background:#2563eb}.c-ar{background:#059669}.c-board{background:linear-gradient(135deg,#15803d,#22c55e)}.c-board span{display:block;font-size:12px;font-weight:800;opacity:.95;margin-top:5px;line-height:1.6}.c-assist{background:#8b5cf6}.c-gram{background:#dc2626}.c-game{background:#2563eb}.c-conv{background:#059669}.c-img{background:#059669}.c-gal{background:#d97706}.c-course{background:#ec4899}
 .full{grid-column:span 2}
 .topbar{display:flex;justify-content:space-between;align-items:center;background:#1e1b4b;padding:10px;border-radius:12px;margin-bottom:10px;border:2px solid #facc15}
 .topbar button{background:#facc15;color:#000;padding:7px 12px;border-radius:8px;border:none;font-weight:900;font-size:14px}
@@ -30,9 +30,16 @@ h1{text-align:center;font-size:26px}
 .bottom-bar button{flex:1;background:#1e1b4b;color:#fff;padding:11px;border-radius:10px;border:2px solid #facc15;font-weight:900}
 .board-frame{background:#8B4513;padding:8px;border-radius:12px;border:3px solid #facc15}
 .board-inner{background:#111;border-radius:8px;position:relative;overflow:hidden}
-.board-inner canvas{width:100%;height:200px;touch-action:none;display:block}
+.trace-wrap{position:relative;height:200px;background:#0b0b0b}
+.trace-wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+.board-tabs{display:flex;gap:6px;align-items:center}
+.board-tabs button{padding:7px 10px;border-radius:10px;border:2px solid #facc15;background:#1e1b4b;color:#facc15;font-family:'Cairo',sans-serif;font-weight:900;font-size:12px;cursor:pointer}
+.board-tabs button.on{background:#facc15;color:#1e1b4b}
+.assist-mic{flex:0 0 auto;background:#1e1b4b;color:#facc15;border:2px solid #facc15;border-radius:12px;padding:0 10px;font-size:13px;font-family:'Cairo',sans-serif;font-weight:900;cursor:pointer;white-space:nowrap}
+.assist-mic.on{background:#dc2626;color:#fff;border-color:#dc2626}
+.assist-mic-msg{background:#7f1d1d;color:#fee2e2;border:2px solid #ef4444;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12.5px;margin-bottom:10px;text-align:center}
 .boardText{position:absolute;top:8px;right:10px;left:10px;color:#facc15;font-size:24px;font-weight:900;text-align:center;line-height:1.4;pointer-events:none;white-space:pre-wrap;word-break:break-word}
-.boardInput{display:block;width:100%;background:#0b0b0b;color:#facc15;font-family:'Cairo',sans-serif;font-size:24px;font-weight:900;line-height:1.45;border:none;border-bottom:2px dashed #facc15;outline:none;resize:none;padding:8px 10px;min-height:62px;max-height:120px;caret-color:#facc15;overflow-y:auto;-webkit-appearance:none;border-radius:0}
+.boardInput{display:block;width:100%;background:#0b0b0b;color:#9ca3af;font-family:'Cairo',sans-serif;font-size:24px;font-weight:900;line-height:1.45;border:none;border-bottom:2px dashed #facc15;outline:none;resize:none;padding:8px 10px;min-height:62px;max-height:120px;caret-color:#facc15;overflow-y:auto;-webkit-appearance:none;border-radius:0}
 .boardInput::placeholder{color:#8a7a2f;font-weight:700;font-size:15px}
 .caret-row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
 .caret-row button{flex:1 1 26%;padding:11px 2px;border-radius:10px;border:2px solid #facc15;background:#1e1b4b;color:#facc15;font-weight:900;font-size:14px}
@@ -259,7 +266,13 @@ body.plan-bar-on .app{padding-bottom:120px}
 .vid-info{flex:1 1 auto;min-width:0}
 .vid-info b{display:block;font-size:17px;color:#fff;line-height:1.4}
 .vid-sub{font-size:12px;color:#a5f3fc;font-weight:800;margin-top:4px}
+.vid-en{font-size:15px;color:#facc15;font-weight:900;margin-top:3px;direction:ltr;text-align:right}
 .vid-play{flex:0 0 auto;background:#22c55e;color:#fff;border:none;border-radius:12px;padding:12px 14px;font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;cursor:pointer}
+.vid-grp{font-size:13px;font-weight:900;color:#facc15;margin:14px 4px 8px;text-align:right}
+.vid-item.soon{border-color:#facc15;border-style:dashed;background:#161333}
+.vid-thumb.vid-soon{display:flex;align-items:center;justify-content:center;font-size:30px;background:#241f4d}
+.vid-play.soon{background:#6b7280}
+.vid-soon-msg{background:#78350f;color:#fef3c7;border:2px solid #facc15;border-radius:12px;padding:10px;font-weight:900;font-size:13px;line-height:1.8;margin-bottom:10px;text-align:center}
 #videoPlayer{position:fixed;inset:0;z-index:9600;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.86)}
 .vp-box{width:100%;max-width:420px;background:#0f0e2e;border:3px solid #22d3ee;border-radius:18px;padding:10px;display:flex;flex-direction:column;max-height:96vh;overflow:hidden}
 .vp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:16px;margin-bottom:8px}
@@ -286,12 +299,11 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V41 - Ghazal - أول درسين مجانيين + خطة ٣٠ يوم + محادثات + فيديوهات + نطق عربي</div>
+<div class="sub">V42 - Ghazal - سبورة واحدة + تتبع الحروف + مايك المساعد + فيديوهات وريلز</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-vid full" onclick="showVideos()">🎬 فيديوهات<br><span>٧ فيديوهات قصيرة - يوم بيوم</span></div>
-<div class="card c-en" onclick="showBoard('en')">🇺🇸 ✏️<br>سبورة انجليزي<br><small>انجليزي فقط</small></div>
-<div class="card c-ar" onclick="showBoard('ar')">🇪🇬 ✏️<br>سبورة عربي<br><small>عربي + تشكيل</small></div>
+<div class="card c-board full" onclick="showBoard('en')">✏️ سبورة<br><span>انجليزي وعربي في مكان واحد - والحرف بيطلع رمادي تتتبعه بصباعك</span></div>
 <div class="card c-assist" onclick="showAssistant()">🤖 مساعد<br>جوجل</div>
 <div class="card c-gram" onclick="showGrammar()">📚 قواعد<br>بالتفصيل</div>
 <div class="card c-game" onclick="showChallenge()">🎮 100 سؤال<br>تحدي</div>
@@ -311,23 +323,23 @@ body.gate-on #lockView{display:none!important}
 <div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="boardEnView" style="display:none">
-<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🇺🇸 سبورة انجليزي فقط</span><button onclick="showHome()">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button class="on" data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micEn">● المايك شغال - اتكلم انجليزي والكلام هيطلع انجليزي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteEn"></div>
 <div class="row-scroll row-en" id="enKeys"></div>
 <div class="row-scroll row-en-small" id="enSmall"></div>
-<div class="board-frame"><div class="board-inner"><textarea id="textEn" class="boardInput" dir="ltr" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالإنجليزي - دوس على الحروف"></textarea><canvas id="canvasEn" width="400" height="200"></canvas></div></div>
+<div class="board-frame"><div class="board-inner"><textarea id="textEn" class="boardInput" dir="ltr" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالإنجليزي - دوس على الحروف"></textarea><div class="trace-wrap"><canvas id="guideEn" width="400" height="200"></canvas><canvas id="canvasEn" width="400" height="200"></canvas></div></div></div>
 <div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('en')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('en')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button></div>
 <div class="caret-row"><button data-nosay onclick="caretMove('en',-1)">◀ شمال</button><button data-nosay onclick="caretMove('en',1)">يمين ▶</button><button data-nosay onclick="caretTo('en',0)">البداية</button><button data-nosay onclick="caretTo('en',-1)">النهاية</button><button data-nosay onclick="toggleKb('en')">كيبورد</button></div>
 <div class="row-scroll row-num-en" id="numsEn"></div>
 <div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="boardArView" style="display:none">
-<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🇪🇬 سبورة عربي</span><button onclick="showHome()">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button class="on" data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micAr">● المايك شغال - اتكلم عربي والكلام هيطلع عربي على السبورة فورا</div>
 <div class="voice-note" id="voiceNoteAr"></div>
 <div class="row-scroll row-ar" id="arKeys"></div>
-<div class="board-frame"><div class="board-inner"><textarea id="textAr" class="boardInput" dir="rtl" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالعربي - دوس على الحروف"></textarea><canvas id="canvasAr" width="400" height="200"></canvas></div></div>
+<div class="board-frame"><div class="board-inner"><textarea id="textAr" class="boardInput" dir="rtl" rows="2" inputmode="none" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="اكتب هنا بالعربي - دوس على الحروف"></textarea><div class="trace-wrap"><canvas id="guideAr" width="400" height="200"></canvas><canvas id="canvasAr" width="400" height="200"></canvas></div></div></div>
 <div class="tools"><button style="background:#059669;color:#fff" data-nosay onclick="speakBoard('ar')">عربي 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('ar')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('ar')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('ar')">مسح 🗑️</button></div>
 <div class="caret-row"><button data-nosay onclick="caretMove('ar',-1)">◀ شمال</button><button data-nosay onclick="caretMove('ar',1)">يمين ▶</button><button data-nosay onclick="caretTo('ar',0)">البداية</button><button data-nosay onclick="caretTo('ar',-1)">النهاية</button><button data-nosay onclick="toggleKb('ar')">كيبورد</button></div>
 <div class="row-scroll row-num-ar" id="numsAr"></div>
@@ -337,7 +349,8 @@ body.gate-on #lockView{display:none!important}
 </div>
 <div id="assistantView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">المساعد - شرح جوجل</span><button onclick="showHome()">🏠</button></div>
-<div class="assist-search"><input id="assistInput" placeholder="اكتب الكلمة هنا... مثلا: تعالى" value="تعالى"><button onclick="searchAssist()">بحث</button></div>
+<div class="assist-search"><input id="assistInput" placeholder="اكتب الكلمة هنا..."><button type="button" id="assistMic" class="assist-mic" data-nosay onclick="assistMicToggle()" aria-label="اتكلم بدل الكتابة" title="اتكلم بدل الكتابة">🎤</button><button onclick="searchAssist()">بحث</button></div>
+<div id="assistMicMsg" class="assist-mic-msg" style="display:none"></div>
 <div id="assistResult"></div>
 <div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
@@ -386,7 +399,8 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 </div>
 <div id="videosView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🎬 فيديوهات</span><button onclick="showHome()">🏠</button></div>
-<div class="vid-note">٧ فيديوهات قصيرة - فيديو لكل يوم من أول ٧ أيام في خطتي. دوس ▶️ والفيديو يشتغل جوه التطبيق.</div>
+<div class="vid-note">فيديوهات الدروس السبعة - فيديو لكل يوم من أول ٧ أيام في خطتي - وريلز صفحتي. دوس ▶️ والفيديو يشتغل جوه التطبيق.</div>
+<div id="vidSoonMsg" class="vid-soon-msg" style="display:none">فيديو الحروف الإنجليزية لسه بيتعمل - هنزّله هنا أول ما يخلص إن شاء الله 🎬</div>
 <div id="vidOffline" class="vid-off" style="display:none">مفيش نت دلوقتي - الفيديوهات مش متخزنة على الجهاز، فمحتاجة اتصال بالإنترنت عشان تشتغل. شغّل النت وجرب تاني.</div>
 <div id="videoList" data-nosay></div>
 <div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
@@ -966,13 +980,26 @@ async function machineTranslate(){
 function speakText(t,lang){SPEECH.say(t,lang);}
 document.getElementById('assistInput').addEventListener('keypress',function(e){if(e.key==='Enter')searchAssist();});
 /* ===== v33: السبورة بقت مربع كتابة حقيقي (textarea) - الحروف بتتوصل والكلمة تطلع واحدة، والمؤشر بيتحرك ===== */
-let boards={en:{canvas:document.getElementById('canvasEn'),input:document.getElementById('textEn'),ctx:null,drawing:false},ar:{canvas:document.getElementById('canvasAr'),input:document.getElementById('textAr'),ctx:null,drawing:false}};
+let boards={en:{canvas:document.getElementById('canvasEn'),guide:document.getElementById('guideEn'),input:document.getElementById('textEn'),ctx:null,drawing:false},ar:{canvas:document.getElementById('canvasAr'),guide:document.getElementById('guideAr'),input:document.getElementById('textAr'),ctx:null,drawing:false}};
 Object.keys(boards).forEach(k=>boards[k].ctx=boards[k].canvas.getContext('2d'));
 function boardInput(w){let b=boards[w];return b?b.input:null;}
 function boardValue(w){let el=boardInput(w);return el?el.value:'';}
 function boardCaret(w){let el=boardInput(w);if(!el)return 0;let p=el.selectionStart;return (p==null)?el.value.length:p;}
 function setCaret(w,pos){let el=boardInput(w);if(!el)return;pos=Math.max(0,Math.min(el.value.length,pos));try{el.focus({preventScroll:true});}catch(e){try{el.focus();}catch(_){}}try{el.setSelectionRange(pos,pos);}catch(e){}}
-function renderBoardText(w){let el=boardInput(w);if(!el)return;if(w==='en')baseEn=el.value;else baseAr=el.value;}
+function renderBoardText(w){let el=boardInput(w);if(!el)return;if(w==='en')baseEn=el.value;else baseAr=el.value;drawGuide(w);}
+/* الحرف بيكبر رمادي في مكان الرسم - الطفل بيمشي عليه بصباعه */
+function drawGuide(w){
+  let b=boards[w];if(!b||!b.guide)return;
+  let g=b.guide,cx=g.getContext('2d');
+  cx.clearRect(0,0,g.width,g.height);
+  let txt=String(boardValue(w)||'').replace(/[\r\n]+/g,' ').replace(/\s+$/,'');
+  if(!txt)return;
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#9ca3af';
+  cx.direction=(w==='ar')?'rtl':'ltr';
+  let size=150;
+  for(;size>24;size-=6){cx.font='900 '+size+'px "Cairo",sans-serif';if(cx.measureText(txt).width<=g.width-24)break;}
+  cx.fillText(txt,g.width/2,g.height/2);
+}
 function setBoardText(w,txt){let el=boardInput(w);if(!el)return;el.value=String(txt==null?'':txt);setCaret(w,el.value.length);renderBoardText(w);}
 function insertAtCaret(w,ch){let el=boardInput(w);if(!el)return;let v=el.value;let s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;el.value=v.slice(0,s)+ch+v.slice(d);setCaret(w,s+String(ch).length);renderBoardText(w);}
 function clearBoard(w){let b=boards[w];b.ctx.clearRect(0,0,b.canvas.width,b.canvas.height);setBoardText(w,'');}
@@ -2303,13 +2330,16 @@ badge();
 'use strict';
 var VDIR='/videos/';
 var VIDEOS=[
-  {n:1,slug:'day1-school',title:'المدرسة',dur:'٠:٢٣'},
+  {n:0,grp:'new',grpTitle:'🎬 جديد',soon:true,title:'الحروف الإنجليزية',dur:''},
+  {n:1,grp:'day',grpTitle:'📚 فيديوهات الدروس السبعة',slug:'day1-school',title:'المدرسة',dur:'٠:٢٣'},
   {n:2,slug:'day2-morning',title:'روتين الصبح',dur:'٠:٢١'},
   {n:3,slug:'day3-street',title:'الشارع',dur:'٠:٢٠'},
   {n:4,slug:'day4-feelings',title:'المشاعر',dur:'٠:١٩'},
   {n:5,slug:'day5-clothes',title:'الهدوم',dur:'٠:١٩'},
   {n:6,slug:'day6-nature',title:'الجنينة والطبيعة',dur:'٠:١٩'},
-  {n:7,slug:'day7-manners',title:'التحية والأدب',dur:'٠:٢٠'}
+  {n:7,slug:'day7-manners',title:'التحية والأدب',dur:'٠:٢٠'},
+  {n:8,grp:'reel',grpTitle:'📱 ريلز من صفحتي على فيسبوك',slug:'reel-emtahen-dog-ball-apple',title:'امتحن طفلك',titleEn:'Dog / Ball / Apple',dur:'٠:٢٨',sub:'ريل من صفحة فيسبوك'},
+  {n:9,slug:'reel-emtahen-cat-sun-fish',title:'امتحن طفلك',titleEn:'Cat / Sun / Fish',dur:'٠:٢٠',sub:'ريل من صفحة فيسبوك'}
 ];
 var CURV=null;
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.charAt(+d);});}
@@ -2323,17 +2353,32 @@ function vidOfflineNote(){
 }
 function renderVideoList(){
   var box=document.getElementById('videoList');if(!box)return;
-  var h='';
+  var h='',last='';
   VIDEOS.forEach(function(v){
+    if(v.grp&&v.grp!==last){last=v.grp;if(v.grpTitle)h+='<div class="vid-grp">'+escV(v.grpTitle)+'</div>';}
+    if(v.soon){
+      h+='<div class="vid-item soon" data-v="'+v.n+'">'
+        +'<div class="vid-thumb vid-soon"><span>🅰️</span></div>'
+        +'<div class="vid-info"><b>'+escV(v.title)+'</b><div class="vid-sub">فيديو الحروف - بيتعمل دلوقتي</div></div>'
+        +'<button type="button" class="vid-play soon" data-nosay onclick="ghVideoSoon()">قريباً</button>'
+        +'</div>';
+      return;
+    }
+    var sub=v.sub||('يوم '+arNum(v.n)+' في خطتي');
     h+='<div class="vid-item" data-v="'+v.n+'">'
       +'<div class="vid-thumb"><img src="'+VDIR+v.slug+'.jpg" alt="" loading="lazy" onerror="this.parentNode.className=\'vid-thumb vid-noimg\'"><span class="vid-dur">'+v.dur+'</span></div>'
-      +'<div class="vid-info"><b>'+escV(v.title)+'</b><div class="vid-sub">يوم '+arNum(v.n)+' في خطتي</div></div>'
+      +'<div class="vid-info"><b>'+escV(v.title)+'</b>'+(v.titleEn?'<div class="vid-en" dir="ltr">'+escV(v.titleEn)+'</div>':'')+'<div class="vid-sub">'+escV(sub)+'</div></div>'
       +'<button type="button" class="vid-play" data-nosay onclick="ghVideoOpen('+v.n+')">▶️ شغّل</button>'
       +'</div>';
   });
   box.innerHTML=h;
   vidOfflineNote();
 }
+window.ghVideoSoon=function(){
+  var m=document.getElementById('vidSoonMsg');if(!m)return;
+  m.style.display='block';
+  try{clearTimeout(m._t);m._t=setTimeout(function(){m.style.display='none';},4000);}catch(e){}
+};
 function vpMsg(text,retry){
   var m=document.getElementById('vpMsg');if(!m)return;
   if(!text){m.style.display='none';m.innerHTML='';return;}
@@ -2570,6 +2615,66 @@ wrap('openConv',function(id){
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();
+})();
+</script>
+
+<script>
+/* ===== v42: مايك المساعد - الكلام يتحول نص في خانة البحث ===== */
+(function(){
+'use strict';
+var rec=null,on=false,gotFinal=false,lastText='';
+function btn(state){
+  var b=document.getElementById('assistMic');if(!b)return;
+  b.classList.toggle('on',!!state);
+  b.textContent=state?'⏹':'🎤';
+  b.setAttribute('aria-label',state?'اقفل المايك':'اتكلم بدل الكتابة');
+}
+function note(msg){
+  var m=document.getElementById('assistMicMsg');if(!m)return;
+  if(!msg){m.style.display='none';m.textContent='';return;}
+  m.style.display='block';m.textContent=msg;
+  try{clearTimeout(m._t);m._t=setTimeout(function(){m.style.display='none';},4000);}catch(e){}
+}
+function stop(){
+  on=false;
+  var r=rec;rec=null;
+  if(r){try{r.onresult=null;r.onend=null;r.onerror=null;r.stop();}catch(e){}}
+  btn(false);
+}
+window.assistMicStop=stop;
+window.assistMicToggle=function(){
+  if(on){stop();return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){note('المايك مش مدعوم في المتصفح ده - استخدم Chrome');return;}
+  var r=new SR();
+  r.lang='ar-EG';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+  rec=r;on=true;gotFinal=false;lastText='';
+  note('');
+  btn(true);
+  var input=document.getElementById('assistInput');
+  r.onresult=function(ev){
+    var txt='';
+    for(var i=0;i<ev.results.length;i++){txt+=ev.results[i][0].transcript;}
+    txt=txt.replace(/\s+/g,' ').trim();
+    if(!txt)return;
+    lastText=txt;
+    if(input)input.value=txt;
+    var last=ev.results[ev.results.length-1];
+    if(last&&last.isFinal&&!gotFinal){gotFinal=true;stop();try{searchAssist();}catch(e){}}
+  };
+  r.onerror=function(e){
+    var err=(e&&e.error)||'';
+    stop();
+    if(err==='not-allowed'||err==='service-not-allowed')note('لازم تسمح للتطبيق بالمايك من إعدادات المتصفح.');
+    else if(err==='no-speech')note('مسمعتش حاجة - دوس على المايك واتكلم تاني.');
+    else note('المايك مش راضي يشتغل - جرّب تاني.');
+  };
+  r.onend=function(){
+    if(on){on=false;btn(false);}
+    if(lastText&&!gotFinal){gotFinal=true;try{searchAssist();}catch(e){}}
+  };
+  try{r.start();}catch(e){stop();note('المايك مش راضي يفتح - جرّب تاني.');}
+};
 })();
 </script>
 <div class="plan-bar" id="planBar" style="display:none"><span id="planBarLabel" class="plan-bar-lb"></span><button class="ok" data-nosay onclick="ghPlanDone()">✓ خلصت</button><button class="back" data-nosay onclick="ghPlanBack()">↩︎ خطتي</button></div>
