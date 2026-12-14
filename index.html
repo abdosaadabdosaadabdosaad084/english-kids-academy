@@ -570,9 +570,14 @@ function gzGallery(mode){
 }
 function gzSayLetter(isAr,i){
   var x=(isAr?GZ_AR:GZ_EN)[i]; if(!x)return;
+  /* v48c: الأول اسم الحرف نفسه، وبعدين الكلمة بلغة التاب، وبعدها الترجمة */
   try{
-    if(isAr){SPEECH.sayList([{text:x[2],lang:'ar',rate:0.85},{text:x[3],lang:'en',rate:0.7}]);}
-    else{SPEECH.sayList([{text:x[2],lang:'en',rate:0.7},{text:x[3],lang:'ar',rate:0.85}]);}
+    if(isAr){
+      var nm=(typeof AR_NAMES!=='undefined'&&AR_NAMES[x[0]])?AR_NAMES[x[0]]:x[0];
+      SPEECH.sayList([{text:nm,lang:'ar',rate:0.85},{text:x[2],lang:'ar',rate:0.85},{text:x[3],lang:'en',rate:0.7}]);
+    }else{
+      SPEECH.sayList([{text:x[0],lang:'en',rate:0.75},{text:x[2],lang:'en',rate:0.7},{text:x[3],lang:'ar',rate:0.85}]);
+    }
   }catch(e){}
 }
 window.gzGallery=gzGallery; window.gzSayLetter=gzSayLetter;
