@@ -35,6 +35,22 @@ h1{text-align:center;font-size:26px}
 .board-tabs{display:flex;gap:6px;align-items:center}
 .board-tabs button{padding:7px 10px;border-radius:10px;border:2px solid #facc15;background:#1e1b4b;color:#facc15;font-family:'Cairo',sans-serif;font-weight:900;font-size:12px;cursor:pointer}
 .board-tabs button.on{background:#facc15;color:#1e1b4b}
+/* v43: السبورة شاشة كاملة - كل حاجة في شاشة واحدة من غير سكرول */
+#boardEnView,#boardArView{position:fixed;inset:0;z-index:900;background:#0f0e2e;flex-direction:column;gap:6px;padding:8px 8px 10px;overflow:hidden;box-sizing:border-box}
+#boardEnView>.topbar,#boardArView>.topbar{margin:0;flex:0 0 auto;padding:6px 8px}
+#boardEnView .mic-live,#boardArView .mic-live{margin:0;font-size:11.5px;flex:0 0 auto}
+#boardEnView .voice-note,#boardArView .voice-note{flex:0 0 auto;margin:0}
+#boardEnView .row-scroll,#boardArView .row-scroll{display:grid;grid-template-columns:repeat(auto-fit,minmax(29px,1fr));gap:3px;padding:0;overflow:visible;flex:0 0 auto}
+#boardEnView .row-scroll button,#boardArView .row-scroll button{flex:none;width:auto;height:auto;min-height:29px;font-size:16px;padding:4px 0;border-radius:7px}
+#boardEnView .board-frame,#boardArView .board-frame{flex:1 1 auto;min-height:140px;display:flex;margin:0;padding:6px}
+#boardEnView .board-inner,#boardArView .board-inner{flex:1 1 auto;display:flex;flex-direction:column;width:100%}
+#boardEnView .boardInput,#boardArView .boardInput{flex:0 0 auto;height:48px;min-height:48px;max-height:48px;font-size:22px;padding:4px 8px}
+#boardEnView .trace-wrap,#boardArView .trace-wrap{flex:1 1 auto;height:auto;min-height:100px}
+#boardEnView .tools,#boardArView .tools,#boardEnView .caret-row,#boardArView .caret-row{flex:0 0 auto;margin:0;gap:5px}
+#boardEnView .tools button,#boardArView .tools button{padding:8px 4px;font-size:13px}
+#boardEnView .caret-row button,#boardArView .caret-row button{padding:6px 2px;font-size:12px}
+#boardEnView .caret-row,#boardArView .caret-row{display:grid;grid-template-columns:repeat(5,1fr)}
+#boardArView>div[style*='التشكيل']{font-size:11px;margin:0!important}
 .assist-mic{flex:0 0 auto;background:#1e1b4b;color:#facc15;border:2px solid #facc15;border-radius:12px;padding:0 10px;font-size:13px;font-family:'Cairo',sans-serif;font-weight:900;cursor:pointer;white-space:nowrap}
 .assist-mic.on{background:#dc2626;color:#fff;border-color:#dc2626}
 .assist-mic-msg{background:#7f1d1d;color:#fee2e2;border:2px solid #ef4444;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12.5px;margin-bottom:10px;text-align:center}
@@ -332,7 +348,6 @@ body.gate-on #lockView{display:none!important}
 <div class="tools"><button style="background:#2563eb;color:#fff" data-nosay onclick="speakBoard('en')">EN 🔊 انطق</button><button style="background:#6b7280;color:#fff" data-nosay onclick="delBack('en')">حرف قبله</button><button style="background:#7c3aed;color:#fff" data-nosay onclick="delForward('en')">حرف بعده</button><button style="background:#ef4444;color:#fff" data-nosay onclick="clearBoard('en')">مسح 🗑️</button></div>
 <div class="caret-row"><button data-nosay onclick="caretMove('en',-1)">◀ شمال</button><button data-nosay onclick="caretMove('en',1)">يمين ▶</button><button data-nosay onclick="caretTo('en',0)">البداية</button><button data-nosay onclick="caretTo('en',-1)">النهاية</button><button data-nosay onclick="toggleKb('en')">كيبورد</button></div>
 <div class="row-scroll row-num-en" id="numsEn"></div>
-<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="boardArView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button class="on" data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
@@ -345,7 +360,6 @@ body.gate-on #lockView{display:none!important}
 <div class="row-scroll row-num-ar" id="numsAr"></div>
 <div style="text-align:center;font-weight:900;color:#facc15;margin-top:6px">التشكيل - خانة زي اللي تحت بالظبط</div>
 <div class="row-scroll row-tash" id="tashKeys"></div>
-<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="assistantView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">المساعد - شرح جوجل</span><button onclick="showHome()">🏠</button></div>
@@ -494,7 +508,7 @@ window.CONV_DATA={"levels":[{"id":"mabadee","label":"مبادئ","conversations"
 <script>
 function hideAll(){['homeView','boardEnView','boardArView','assistantView','convView','convItemView','imgView','challengeView','grammarView','galleryView','courseView','settingsView','practiceView','reviewView','progressView','planView','videosView'].forEach(id=>document.getElementById(id).style.display='none');if(window.ghPlanBarHide)window.ghPlanBarHide();}
 function showHome(){stopMic();hideAll();document.getElementById('homeView').style.display='block';if(window.ghPracticeBadge)window.ghPracticeBadge();}
-function showBoard(which){hideAll();document.getElementById(which==='en'?'boardEnView':'boardArView').style.display='block';SPEECH.refresh();renderBoardText(which);startMicFor(which);}
+function showBoard(which){hideAll();document.getElementById(which==='en'?'boardEnView':'boardArView').style.display='flex';SPEECH.refresh();fitCanvas(which);renderBoardText(which);startMicFor(which);}
 function showAssistant(){stopMic();hideAll();document.getElementById('assistantView').style.display='block';searchAssist();}
 function showConversations(){stopMic();hideAll();document.getElementById('convView').style.display='block';renderConvList();window.scrollTo(0,0);}
 function showImages(){stopMic();hideAll();document.getElementById('imgView').style.display='block';}
@@ -1008,6 +1022,49 @@ function delForward(w){let el=boardInput(w);if(!el)return;let v=el.value,s=el.se
 function delOne(w){delBack(w);}
 function caretMove(w,visualDir){let el=boardInput(w);if(!el)return;let v=el.value;let p=boardCaret(w);let step=(w==='ar')?-visualDir:visualDir;let np=Math.max(0,Math.min(v.length,p+step));setCaret(w,np);}
 function caretTo(w,which){let el=boardInput(w);if(!el)return;setCaret(w,which===0?0:el.value.length);}
+function fitCanvas(w){
+  let b=boards[w];if(!b||!b.canvas||!b.canvas.getBoundingClientRect)return;
+  let r=b.canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+  let dpr=Math.min(2,window.devicePixelRatio||1);
+  let cw=Math.round(r.width*dpr),chh=Math.round(r.height*dpr);
+  if(cw<10||chh<10)return;
+  if(b.canvas.width!==cw||b.canvas.height!==chh){
+    b.canvas.width=cw;b.canvas.height=chh;
+    if(b.guide){b.guide.width=cw;b.guide.height=chh;}
+    drawGuide(w);
+  }
+}
+/* v43: اللي بيكتب بالكيبورد الحرف بيتنطق زي ما بيدوس على زرار الحرف */
+function bdSpeakTyped(w,txt){
+  if(!txt||!SPEECH.ok)return;
+  let chars=Array.prototype.slice.call(String(txt));
+  if(chars.length<=3){
+    chars.forEach(function(ch){
+      if(/\s/.test(ch))return;
+      if(/[0-9\u0660-\u0669]/.test(ch))speakNum(ch,w);
+      else speakLetter(ch,w);
+    });
+  }else{
+    try{sayText(String(txt),w,0.85);}catch(e){}
+  }
+}
+function bdWireTyping(w){
+  let el=boardInput(w);if(!el||el.__bdWire)return;el.__bdWire=1;
+  el.addEventListener('input',function(){
+    let prev=(w==='en'?baseEn:baseAr)||'';
+    let v=el.value;
+    let caret=(el.selectionStart==null)?v.length:el.selectionStart;
+    let added='';
+    if(v.length>prev.length){
+      let n=v.length-prev.length;
+      added=v.slice(Math.max(0,caret-n),caret);
+    }
+    renderBoardText(w);
+    if(added)bdSpeakTyped(w,added);
+  });
+}
+bdWireTyping('en');bdWireTyping('ar');
+window.addEventListener('resize',function(){try{fitCanvas('en');fitCanvas('ar');}catch(e){}});
 function toggleKb(w){let el=boardInput(w);if(!el)return;let on=el.getAttribute('inputmode')!=='none';if(on){el.setAttribute('inputmode','none');try{el.blur();}catch(e){}}else{el.setAttribute('inputmode','text');setCaret(w,boardCaret(w));}}
 function speakBoard(w){let t=boardValue(w).replace(/\s+/g,' ').trim();if(!t)return;SPEECH.say(t,w);}
 function setup(w){let b=boards[w],cv=b.canvas;function gp(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(cv.width/r.width),y:(t.clientY-r.top)*(cv.height/r.height)};}
