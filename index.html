@@ -109,6 +109,7 @@ h1{text-align:center;font-size:26px}
 .gz-tabs button{padding:11px 6px;border-radius:12px;border:3px solid #facc15;background:#1e1b4b;color:#facc15;font-family:'Cairo',sans-serif;font-weight:900;font-size:14px;cursor:pointer}
 .gz-tabs button.on{background:#facc15;color:#1e1b4b}
 .gz-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:2px 0 18px}
+.gz-grid.ltr{direction:ltr}
 .gz-card{background:#fff;color:#111;border-radius:16px;padding:8px 4px 10px;text-align:center;cursor:pointer;border:3px solid #22d3ee;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .gz-card:active{transform:scale(.97)}
 .gz-lt{font-size:44px;font-weight:900;line-height:1.05;color:#1e1b4b}
@@ -555,6 +556,7 @@ function gzGallery(mode){
   var ar=(mode==='ar');
   var list=ar?GZ_AR:GZ_EN;
   var box=document.getElementById('gzGalleryGrid'); if(!box)return;
+  box.className='gz-grid'+(ar?'':' ltr');
   box.innerHTML=list.map(function(x,i){
     return '<div class="gz-card" data-nosay onclick="gzSayLetter('+(ar?1:0)+','+i+')">'+
       '<div class="gz-lt">'+x[0]+'</div><div class="gz-em">'+x[1]+'</div>'+
