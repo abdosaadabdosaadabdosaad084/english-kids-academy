@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>تعليم اللغة الانجليزية - Ghazal</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" media="print" onload="this.media='all'">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f0e2e">
 <meta name="description" content="Ghazal - تعليم اللغة الانجليزية للاطفال: سبورة كتابة، نطق، تحديات ودروس">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1880,7 +1881,7 @@ window.ghWelcomeInstall=function(){
 })();
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('/sw.js').then(function(){/* مسجل */}).catch(function(){/* مش مشكلة */});
+    navigator.serviceWorker.register('sw.js').then(function(){/* مسجل */}).catch(function(){/* مش مشكلة */});
   });
 }
 
@@ -2565,7 +2566,7 @@ badge();
 /* ===== v38: الفيديوهات - ٧ ريلز من سلسلة ٧ أيام ===== */
 (function(){
 'use strict';
-var VDIR='/videos/';
+var VDIR='videos/';
 var VIDEOS=[
   {n:10,grp:'new',grpTitle:'🎬 جديد',slug:'reel-alphabet-abc',title:'الحروف الإنجليزية — ٢٦ حرف وكلمة',dur:'١:١٩',sub:'من أول حرف لآخر حرف - ٢٦ حرف وكلمة'},
   {n:1,grp:'day',grpTitle:'📚 فيديوهات الدروس السبعة',slug:'day1-school',title:'المدرسة',dur:'٠:٢٣'},
@@ -2716,7 +2717,7 @@ try{window.ghVideos={list:VIDEOS,open:ghVideoOpen,render:renderVideoList};}catch
 /* ===== v52: قسم قواعد النطق - ٨ دروس فيديو (صوت آلي) ===== */
 (function(){
 'use strict';
-var PDIR='/videos/pron/';
+var PDIR='videos/pron/';
 var LESSONS=[
   {n:1,slug:'lesson-1',title:'حرف E في آخر الكلمة',rule:'في كلمات زي name آخرها حرف E ساكن ومش بننطقه',words:'name · like · time',dur:'٠:١٤'},
   {n:2,slug:'lesson-2',title:'TH',rule:'T و H لما يجيوا مع بعض غالباً بيتنطقوا «ث» أو «ذ» - مش «ت» ولا «س»',words:'three · this · mother',dur:'٠:١٦'},
