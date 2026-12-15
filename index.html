@@ -470,7 +470,7 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 
 <div id="pronView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🎧 قواعد النطق</span><button onclick="showHome()">🏠</button></div>
-<div class="vid-note">٨ دروس قصيرة لقواعد النطق - كل درس من ١٠ لـ ١٦ ثانية. دوس «شغّل» والفيديو يشتغل جوه التطبيق.</div>
+<div class="vid-note">٨ دروس قصيرة لقواعد النطق - كل درس من ١٠ لـ ١٨ ثانية. دوس «شغّل» والفيديو يشتغل جوه التطبيق.</div>
 <div id="pronOffline" class="vid-off" style="display:none">مفيش نت دلوقتي - الدروس مش متخزنة على الجهاز، فمحتاجة اتصال بالإنترنت عشان تشتغل.</div>
 <div id="pronList" data-nosay></div>
 <div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
@@ -2718,14 +2718,14 @@ try{window.ghVideos={list:VIDEOS,open:ghVideoOpen,render:renderVideoList};}catch
 'use strict';
 var PDIR='/videos/pron/';
 var LESSONS=[
-  {n:1,slug:'lesson-1',title:'حرف E في آخر الكلمة',rule:'في كلمات زي name آخرها حرف E ساكن ومش بننطقه',words:'name · like · time',dur:'٠:١٤'},
-  {n:2,slug:'lesson-2',title:'TH',rule:'T و H لما يجيوا مع بعض غالباً بيتنطقوا «ث» أو «ذ» - مش «ت» ولا «س»',words:'three · this · mother',dur:'٠:١٥'},
-  {n:3,slug:'lesson-3',title:'SH و CH',rule:'S و H مع بعض بيتنطقوا «ش» - و C و H مع بعض غالباً بيتنطقوا «تش»',words:'she · shop · chair',dur:'٠:١٦'},
-  {n:4,slug:'lesson-4',title:'PH',rule:'P و H مع بعض بيتنطقوا «ف»',words:'phone · photo · elephant',dur:'٠:١٠'},
+  {n:1,slug:'lesson-1',title:'حرف E في آخر الكلمة',rule:'في كلمات زي name آخرها حرف E ساكن ومش بننطقه',words:'name · like · time',dur:'٠:١٢'},
+  {n:2,slug:'lesson-2',title:'TH',rule:'T و H لما يجيوا مع بعض غالباً بيتنطقوا «ث» أو «ذ» - مش «ت» ولا «س»',words:'three · this · mother',dur:'٠:١٣'},
+  {n:3,slug:'lesson-3',title:'SH و CH',rule:'S و H مع بعض بيتنطقوا «ش» - و C و H مع بعض غالباً بيتنطقوا «تش»',words:'she · shop · chair',dur:'٠:١٥'},
+  {n:4,slug:'lesson-4',title:'PH',rule:'P و H مع بعض بيتنطقوا «ف»',words:'phone · photo · elephant',dur:'٠:١١'},
   {n:5,slug:'lesson-5',title:'TION',rule:'آخر الكلمة لو فيه TION غالباً بيتنطق «شِن»',words:'station · nation · action',dur:'٠:١٢'},
-  {n:6,slug:'lesson-6',title:'OU و OW',rule:'OU و OW غالباً بيتنطقوا «آو»',words:'house · mouse · cow',dur:'٠:١١'},
-  {n:7,slug:'lesson-7',title:'EE و EA',rule:'EE بتتنطق «إي» طويلة على طول - و EA غالباً «إي» كمان',words:'see · tree · tea',dur:'٠:١٣'},
-  {n:8,slug:'lesson-8',title:'C قبل i / e / y',rule:'حرف C لو جاي بعده i أو e أو y غالباً بيتنطق «س»',words:'city · face · ice',dur:'٠:١٤'}
+  {n:6,slug:'lesson-6',title:'OU و OW',rule:'OU و OW غالباً بيتنطقوا «آو»',words:'house · mouse · cow',dur:'٠:١٣'},
+  {n:7,slug:'lesson-7',title:'EE و EA',rule:'EE بتتنطق «إي» طويلة على طول - و EA غالباً «إي» كمان',words:'see · tree · tea',dur:'٠:١٧'},
+  {n:8,slug:'lesson-8',title:'C قبل i / e / y',rule:'حرف C لو جاي بعده i أو e أو y غالباً بيتنطق «س»',words:'city · face · ice',dur:'٠:١٨'}
 ];
 var CURP=null;
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.charAt(+d);});}
