@@ -1,19 +1,29 @@
 /* Ghazal service worker - v42
-   بيخزن هيكل التطبيق (الصفحة + المانيفست + الأيقونات) عشان يفتح من غير نت بعد أول زيارة.
-   v52: قسم قواعد النطق (٨ فيديوهات في /videos/pron/) - والفيديوهات دي كمان مش داخلة الكاش.
-   v52d: النسخة النهائية لدروس النطق (صوت عبدالله المستنسخ) - الكاش اتغير عشان توصل.
-   v52e: فيديو الحروف الإنجليزية بقى بصوت عبدالله المستنسخ (٤٩ ثانية) - الكاش اتغير عشان يوصل.
-   v45: صف كابيتال + صف سمول + أرقام، والحرف كبير على الشاشة + تتبع الحروف + مايك المساعد + فيديوهات وريلز + الفيديو بيحمّل وقت التشغيل بس - والكاش اتغير اسمه عشان النسخة الجديدة تنزل.
-   الفيديوهات نفسها (/videos/) مش داخلة الكاش خالص - بتيجي من النت على طول عشان التطبيق يفضل صغير. */
-const CACHE = 'ghazal-v42-25';
+   v42-26: المسارات بقت نسبية (start_url / scope / الأيقونات / sw.js) عشان التطبيق يشتغل
+   على GitHub Pages اللي جوه /english-kids-academy/ وكمان على Vercel من الجذر.
+   الأول كان كله بمسار مطلق "/" وده كان بيخلي المانيفست والأيقونات والـ sw تروح لصفحة
+   "Site not found" على Pages، فالتثبيت مكنش بيكتمل والتطبيق مش بيظهر.
+   كمان: التنقل بقى network-first بمهلة ٦ ثواني و fallback من الكاش أو شاشة بسيطة،
+   فمفيش شاشة بيضا على نت ضعيف.
+   الفيديوهات (/videos/) مش داخلة الكاش خالص - بتيجي من النت على طول عشان التطبيق يفضل صغير. */
+const CACHE = 'ghazal-v42-26';
+const OFFLINE_URL = 'index.html';
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-180.png'
+  './',
+  'index.html',
+  'manifest.json',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-180.png'
 ];
+
+const OFFLINE_HTML = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<title>Ghazal</title></head>' +
+  '<body style="margin:0;background:#0f0e2e;color:#facc15;font-family:sans-serif;font-weight:900;' +
+  'text-align:center;padding:35vh 24px 0;font-size:20px;line-height:1.7">' +
+  'محتاجين نت مرة واحدة عشان التطبيق يفتح<br><span style="color:#fff;font-size:16px;font-weight:700">' +
+  'شغّل النت وافتح التطبيق تاني</span></body></html>';
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -38,6 +48,14 @@ self.addEventListener('activate', function (e) {
   );
 });
 
+function withTimeout(promise, ms) {
+  return new Promise(function (resolve, reject) {
+    const t = setTimeout(function () { reject(new Error('timeout')); }, ms);
+    promise.then(function (v) { clearTimeout(t); resolve(v); },
+                 function (e) { clearTimeout(t); reject(e); });
+  });
+}
+
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -45,24 +63,31 @@ self.addEventListener('fetch', function (e) {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;
 
-  /* v39: الفيديوهات مش بتتخزن في الكاش - الطلب بيروح للنت على طول (واللي مش متوصل بالنت بياخد رسالة جوه التطبيق) */
-  if (url.pathname.indexOf('/videos/') === 0) return;
+  /* الفيديوهات مش بتتخزن في الكاش - الطلب بيروح للنت على طول */
+  if (url.pathname.indexOf('/videos/') !== -1) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
-        .then(function (resp) {
-          if (resp.ok) {
-            const copy = resp.clone();
-            e.waitUntil(caches.open(CACHE).then(function (c) { return c.put('/index.html', copy); }).catch(function () {}));
-          }
-          return resp;
-        })
-        .catch(function () {
-          return caches.match('/index.html').then(function (r) {
-            return r || caches.match('/');
+      caches.open(CACHE).then(function (c) {
+        return withTimeout(fetch(req), 6000)
+          .then(function (resp) {
+            if (resp && resp.ok) {
+              c.put(OFFLINE_URL, resp.clone()).catch(function () {});
+              return resp;
+            }
+            throw new Error('bad response');
+          })
+          .catch(function () {
+            return c.match(OFFLINE_URL)
+              .then(function (r) { return r || c.match('./'); })
+              .then(function (r) {
+                return r || new Response(OFFLINE_HTML, {
+                  status: 200,
+                  headers: { 'Content-Type': 'text/html; charset=utf-8' }
+                });
+              });
           });
-        })
+      })
     );
     return;
   }
