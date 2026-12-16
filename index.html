@@ -1093,12 +1093,21 @@ function boardCaret(w){let el=boardInput(w);if(!el)return 0;let p=el.selectionSt
 function setCaret(w,pos){let el=boardInput(w);if(!el)return;pos=Math.max(0,Math.min(el.value.length,pos));try{el.focus({preventScroll:true});}catch(e){try{el.focus();}catch(_){}}try{el.setSelectionRange(pos,pos);}catch(e){}}
 function renderBoardText(w){let el=boardInput(w);if(!el)return;if(w==='en')baseEn=el.value;else baseAr=el.value;drawGuide(w);}
 /* الحرف بيكبر رمادي في مكان الرسم - الطفل بيمشي عليه بصباعه */
+/* v55: الأصفر بيتقفل جوه شكل الحرف - أي حتة يعدي عليها الصباع جوه الحرف بتتلوّن أصفر كاملة */
+function bdOff(w,h,old){if(old&&old.width===w&&old.height===h)return old;var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function drawGuide(w){
   let b=boards[w];if(!b||!b.guide)return;
   let g=b.guide,cx=g.getContext('2d');
   cx.clearRect(0,0,g.width,g.height);
+  b.mask=bdOff(g.width,g.height,b.mask);b.maskCtx=b.mask.getContext('2d');
+  b.strokes=bdOff(g.width,g.height,b.strokes);b.strokesCtx=b.strokes.getContext('2d');
+  b.tmp=bdOff(g.width,g.height,b.tmp);b.tmpCtx=b.tmp.getContext('2d');
+  b.maskCtx.clearRect(0,0,b.mask.width,b.mask.height);
+  b.strokesCtx.clearRect(0,0,b.strokes.width,b.strokes.height);
+  b.ctx.clearRect(0,0,b.canvas.width,b.canvas.height);
+  b.lastPt=null;b.done=false;
   let txt=String(boardValue(w)||'').replace(/[\r\n]+/g,' ').replace(/\s+$/,'');
-  if(!txt)return;
+  if(!txt){b.brush=0;return;}
   cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle='#9ca3af';
   cx.direction=(w==='ar')?'rtl':'ltr';
   /* v44: الحرف يكبر لآخر الشاشة - بيقف عند أول مقاس يدخل العرض والطول */
@@ -1109,7 +1118,43 @@ function drawGuide(w){
     asc=(m.actualBoundingBoxAscent||size*0.72); desc=(m.actualBoundingBoxDescent||size*0.2);
     if(m.width<=maxW && (asc+desc)<=maxH)break;
   }
-  cx.fillText(txt,g.width/2,(g.height+asc-desc)/2);
+  let gx=g.width/2, gy=(g.height+asc-desc)/2;
+  cx.fillText(txt,gx,gy);
+  /* نفس الحرف بيتحفظ كقناع أبيض - الأصفر مسموح بيه جواه بس */
+  let mc=b.maskCtx;
+  mc.textAlign='center';mc.textBaseline='alphabetic';mc.fillStyle='#fff';
+  mc.direction=(w==='ar')?'rtl':'ltr';mc.font='900 '+size+'px "Cairo",sans-serif';
+  mc.fillText(txt,gx,gy);
+  b.brush=Math.max(14,Math.min(72,Math.round(size*0.15)));
+}
+function bdPaint(w){
+  let b=boards[w];if(!b||!b.strokes||!b.mask||!b.tmp)return;
+  let t=b.tmpCtx,c=b.ctx;
+  t.globalCompositeOperation='source-over';
+  t.clearRect(0,0,b.tmp.width,b.tmp.height);
+  if(b.done){t.drawImage(b.mask,0,0);}else{t.drawImage(b.strokes,0,0);}
+  t.globalCompositeOperation='source-in';
+  if(!b.done)t.drawImage(b.mask,0,0);
+  t.globalCompositeOperation='source-in';
+  t.fillStyle='#facc15';
+  t.fillRect(0,0,b.tmp.width,b.tmp.height);
+  t.globalCompositeOperation='source-over';
+  c.clearRect(0,0,b.canvas.width,b.canvas.height);
+  c.drawImage(b.tmp,0,0);
+}
+/* نسبة الحرف اللي اتلوّنت - لما توصل ٧٥٪ الحرف كله يبقى أصفر */
+function bdCoverage(w){
+  let b=boards[w];if(!b||!b.mask||!b.strokes)return 0;
+  let S=56;b.cov=bdOff(S,S,b.cov);let c=b.cov.getContext('2d');
+  c.globalCompositeOperation='source-over';c.clearRect(0,0,S,S);c.drawImage(b.strokes,0,0,S,S);
+  c.globalCompositeOperation='source-in';c.drawImage(b.mask,0,0,S,S);
+  c.globalCompositeOperation='source-over';
+  let st=c.getImageData(0,0,S,S).data;
+  c.clearRect(0,0,S,S);c.drawImage(b.mask,0,0,S,S);
+  let mk=c.getImageData(0,0,S,S).data;
+  let tot=0,hit=0;
+  for(let i=3;i<st.length;i+=4){if(mk[i]>40){tot++;if(st[i]>40)hit++;}}
+  return tot?(hit/tot):0;
 }
 function setBoardText(w,txt){let el=boardInput(w);if(!el)return;el.value=String(txt==null?'':txt);setCaret(w,el.value.length);renderBoardText(w);}
 function insertAtCaret(w,ch){let el=boardInput(w);if(!el)return;let v=el.value;let s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;el.value=v.slice(0,s)+ch+v.slice(d);setCaret(w,s+String(ch).length);renderBoardText(w);}
@@ -1164,10 +1209,13 @@ bdWireTyping('en');bdWireTyping('ar');
 window.addEventListener('resize',function(){try{fitCanvas('en');fitCanvas('ar');}catch(e){}});
 function toggleKb(w){let el=boardInput(w);if(!el)return;let on=el.getAttribute('inputmode')!=='none';if(on){el.setAttribute('inputmode','none');try{el.blur();}catch(e){}}else{el.setAttribute('inputmode','text');setCaret(w,boardCaret(w));}}
 function speakBoard(w){let t=boardValue(w).replace(/\s+/g,' ').trim();if(!t)return;SPEECH.say(t,w);}
-function setup(w){let b=boards[w],cv=b.canvas;function gp(e){let r=cv.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*(cv.width/r.width),y:(t.clientY-r.top)*(cv.height/r.height)};}
-cv.addEventListener('touchstart',e=>{e.preventDefault();b.drawing=true;let p=gp(e);b.ctx.beginPath();b.ctx.moveTo(p.x,p.y);});
-cv.addEventListener('touchmove',e=>{e.preventDefault();if(!b.drawing)return;let p=gp(e);b.ctx.lineTo(p.x,p.y);b.ctx.strokeStyle='#facc15';b.ctx.lineWidth=4;b.ctx.lineCap='round';b.ctx.stroke();b.ctx.beginPath();b.ctx.moveTo(p.x,p.y);});
-cv.addEventListener('touchend',()=>b.drawing=false);}
+function setup(w){let b=boards[w],cv=b.canvas;function gp(e){let r=cv.getBoundingClientRect();let t=(e.touches&&e.touches[0])?(e.touches[0]):((e.changedTouches&&e.changedTouches[0])?e.changedTouches[0]:e);return{x:(t.clientX-r.left)*(cv.width/r.width),y:(t.clientY-r.top)*(cv.height/r.height)};}
+function strokeTo(p){let s=b.strokesCtx;if(!s)return;if(!b.lastPt){b.lastPt=p;s.beginPath();s.moveTo(p.x,p.y);s.lineTo(p.x+0.6,p.y+0.6);s.stroke();return;}s.beginPath();s.moveTo(b.lastPt.x,b.lastPt.y);s.lineTo(p.x,p.y);s.stroke();b.lastPt=p;}
+cv.addEventListener('touchstart',e=>{e.preventDefault();if(!b.strokesCtx)return;b.drawing=true;b.lastPt=null;b.strokesCtx.lineCap='round';b.strokesCtx.lineJoin='round';b.strokesCtx.strokeStyle='#fff';b.strokesCtx.lineWidth=b.brush||26;strokeTo(gp(e));bdPaint(w);},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();if(!b.drawing)return;strokeTo(gp(e));bdPaint(w);},{passive:false});
+cv.addEventListener('touchend',()=>{b.drawing=false;b.lastPt=null;if(!b.done&&b.mask&&bdCoverage(w)>=0.75){b.done=true;bdPaint(w);}});
+cv.addEventListener('touchcancel',()=>{b.drawing=false;b.lastPt=null;});
+}
 setup('en');setup('ar');
 function addLetter(ch,w){insertAtCaret(w,ch);}
 function addTashkeel(t){if(!boardValue('ar'))return;insertAtCaret('ar',t);}
