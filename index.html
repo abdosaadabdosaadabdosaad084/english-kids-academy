@@ -381,7 +381,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V57 - Ghazal - مراجعة الكلمات بالتكرار + تدريب النطق (تسجيل + تقييم اختياري)</div>
+<div class="sub">V58 - Ghazal - التطبيق مجاني بدون كود تفعيل + مراجعة الكلمات وتدريب النطق</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -1722,7 +1722,7 @@ var GZ_CODE_RE=/^GZ-[A-HJ-NP-Z2-9]{4}$/;
 var GZ_DEVICE_RE=/^[a-f0-9]{32}$/;
 var gzUnlocked=false, gzBusy=false, gzChecked=false, gzLocalReason='';
 var GZ_ERRORS={unknown:'كود غلط',used:'الكود ده مستخدم على جهاز تاني',stopped:'الكود ده متوقف',offline:'مفيش نت. شغّل النت وجرب تاني.',retry:'مش قادرين نتحقق من الكود دلوقتي. جرّب تاني.',storage:'التطبيق مش قادر يحفظ التفعيل. افتحه من الأيقونة وتأكد إن حفظ بيانات الموقع شغّال.'};
-function isUnlocked(){return gzUnlocked;}
+function isUnlocked(){return true;} /* V58: التطبيق مجاني - اتشال كود التفعيل والتجربة المحدودة */
 function gzMessage(text){var m=document.getElementById('lockMsg');if(m)m.textContent=text||'';}
 function showLock(msg,focus){
   document.getElementById('lockView').style.display='flex';
