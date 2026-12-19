@@ -370,6 +370,10 @@ body.gate-on #lockView{display:none!important}
 .skc .pr-ask { text-align:center }
 .skc .pr-say { display:block;margin:12px auto 0 }
 .sk-priv { background:#f1f5f9;border:2px solid #cbd5e1;border-radius:10px;padding:8px;margin-top:10px;font-weight:800;font-size:12px;line-height:1.8;color:#334155;text-align:right }
+.sk-stars { font-size:34px;text-align:center;letter-spacing:4px;margin:6px 0;color:#f59e0b }
+.sk-consent { background:#fef9c3;border:3px solid #eab308;border-radius:12px;padding:10px;margin-top:10px;font-weight:900;font-size:14px;line-height:1.8;color:#713f12;text-align:right }
+.sk-asr-link { display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px dashed #7c3aed;background:#f5f3ff;color:#4c1d95;font-weight:900;font-size:15px;font-family:'Cairo',sans-serif }
+.sk-mic.asr { border-color:#7c3aed;background:#ede9fe;color:#4c1d95 }
 </style>
 </head>
 <body>
@@ -377,7 +381,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V56 - Ghazal - مراجعة الكلمات بالتكرار + تدريب النطق (تسجيل على جهازك)</div>
+<div class="sub">V57 - Ghazal - مراجعة الكلمات بالتكرار + تدريب النطق (تسجيل + تقييم اختياري)</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -3296,11 +3300,13 @@ window.showSrs=function(force){
   window.scrollTo(0,0);
 };
 
-/* ---------- تدريب النطق: تسجيل محلي بس، مفيش تقييم تلقائي ومفيش رفع صوت ---------- */
-var SP={list:[],i:0,url:null,mr:null,stream:null,busy:false,err:'',ok:0,no:0};
+/* ---------- تدريب النطق: تسجيل محلي افتراضي + تقييم تلقائي اختياري بعد موافقة ---------- */
+var SP={list:[],i:0,url:null,mr:null,stream:null,busy:false,err:'',ok:0,no:0,
+        consent:null,ask:false,heard:'',stars:0,conf:0,msg:''};
 
 function setSpkMsg(t){var el=document.getElementById('spkMsg');if(el)el.textContent=t||'';}
 function recSupported(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);}
+function asrApi(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
 
 function spkDoneHtml(){
   var h='<div class="pr-card skc"><div class="pr-done">خلصت الـ ١٠ كلمات 👏</div>';
@@ -3326,7 +3332,24 @@ function spkRecUi(){
   if(SP.url){
     h+='<audio class="sk-audio" id="spkAudio" controls src="'+SP.url+'"></audio>';
     h+='<div class="sk-two"><button class="ok" onclick="ghSpkSelf(1)">✅ قولتها صح</button><button class="no" onclick="ghSpkSelf(0)">🔁 محتاج أتدرب</button></div>';
-    h+='<div class="sk-note">ده رأيك انت - التطبيق مش بيقيّم النطق، لأن التقييم التلقائي بيبعت الصوت لخدمة على النت.</div>';
+    h+='<div class="sk-note">ده رأيك انت - التطبيق مش بيقيّم النطق هنا.</div>';
+  }
+  return h;
+}
+
+function spkAsrUi(){
+  var h='';
+  if(SP.noApi)return '';
+  if(SP.ask){
+    h+='<div class="sk-consent">التقييم بيبعت صوتك عشان يتعرّف عليه. لو مش عايز، استخدم التسجيل العادي.'+
+       '<div class="sk-two"><button class="ok" onclick="ghSpkAsrYes()">تمام، جرّب</button><button class="no" onclick="ghSpkAsrNo()">لأ، سجّل بس</button></div></div>';
+    return h;
+  }
+  if(SP.consent===true){
+    h+='<button class="sk-mic asr" id="spkAsrBtn" onclick="ghSpkListen()">🎤 قيّم نطقي تلقائي</button>';
+    h+='<div class="pr-num" id="spkAsrMsg" style="margin-top:8px;color:#6d28d9;font-size:13px"></div>';
+  }else{
+    h+='<button class="sk-asr-link" onclick="ghSpkAskAsr()">🎤 جرّب التقييم التلقائي</button>';
   }
   return h;
 }
@@ -3343,10 +3366,27 @@ function renderSpeak(){
   h+='<button class="pr-say" onclick="ghSpkSay()">🔊 اسمع الكلمة الأول</button>';
   h+='<div class="sk-priv">🔒 التسجيل على جهازك بس: مش بيتبعت على النت، ومش بيتحفظ - بيتشال أول ما تخرج من الصفحة.</div>';
   h+=spkRecUi();
-  h+='<div class="sk-tip">نصيحة: اسمع الكلمة، كررها وراها بصوت عالي، وبعدين سجّل واسمع نفسك. الحروف طلعت زي اللي سمعتها؟</div>';
+  h+='<div id="spkRes"></div>';
+  h+=spkAsrUi();
+  h+='<div class="sk-tip">نصيحة: اسمع الكلمة، كررها وراها بصوت عالي، وبعدين سجّل واسمع نفسك.</div>';
   h+='<button class="pr-btn show" id="spkNext" onclick="ghSpkNext()">الكلمة اللي بعدها ›</button>';
   h+='</div>';
   body.innerHTML=h;
+  if(SP.msg)renderAsrResult();
+}
+
+function renderAsrResult(){
+  var box=document.getElementById('spkRes');if(!box)return;
+  if(!SP.msg){box.innerHTML='';return;}
+  var h='';
+  if(SP.stars>0){
+    var st='';for(var i=0;i<3;i++)st+=(i<SP.stars?'★':'☆');
+    h+='<div class="sk-stars">'+st+'</div>';
+  }
+  h+='<div class="sk-heard">'+esc(SP.msg)+'</div>';
+  if(SP.heard)h+='<div class="sk-note">سمعتك بتقول: <b dir="ltr">'+esc(SP.heard)+'</b></div>';
+  if(SP.stars>0)h+='<div class="sk-note">النجوم تقديرية على حسب اللي المتصفح سمعه - مش حكم على نطقك.</div>';
+  box.innerHTML=h;
 }
 
 window.ghSpkSay=function(){
@@ -3358,14 +3398,14 @@ window.ghSpkClear=function(){
 };
 window.ghSpkNext=function(){
   ghSpkStopAll();
-  SP.i++;SP.err='';
+  SP.i++;SP.err='';SP.msg='';SP.stars=0;SP.heard='';
   renderSpeak();window.scrollTo(0,0);
 };
 window.ghSpkNew=function(){
   ghSpkStopAll();
   var W=WL().filter(function(w){return w&&w[0]&&w[1];});
   SP.list=shuffle(W).slice(0,10);
-  SP.i=0;SP.err='';SP.ok=0;SP.no=0;
+  SP.i=0;SP.err='';SP.ok=0;SP.no=0;SP.msg='';SP.stars=0;SP.heard='';SP.noApi=false;
   renderSpeak();window.scrollTo(0,0);
 };
 window.showSpeak=function(){
@@ -3378,16 +3418,12 @@ window.showSpeak=function(){
 };
 
 window.ghSpkSelf=function(ok){
-  var w=SP.list[SP.i];if(!w)return;
   if(ok)SP.ok++;else SP.no++;
-  var box=document.getElementById('spkRes');
-  var res=document.createElement('div');
-  res.className='sk-heard';
-  res.style.marginTop='12px';
-  res.textContent=ok?'تمام 👏 كمّل كده':'مفيش مشكلة - اسمعها تاني وكررها وراها';
   var old=document.getElementById('spkSelfMsg');
-  if(old)old.parentNode.removeChild(old);
-  res.id='spkSelfMsg';
+  if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var res=document.createElement('div');
+  res.id='spkSelfMsg';res.className='sk-heard';res.style.marginTop='12px';
+  res.textContent=ok?'تمام 👏 كمّل كده':'مفيش مشكلة - اسمعها تاني وكررها وراها';
   var card=document.querySelector('#speakBody .pr-card');
   if(card)card.appendChild(res);
 };
@@ -3403,8 +3439,7 @@ window.ghSpkRec=function(){
       try{st.getTracks().forEach(function(t){t.stop();});}catch(e2){}
       SP.stream=null;SP.err='unsupported';renderSpeak();return;
     }
-    SP.mr=mr;
-    SP.err='';
+    SP.mr=mr;SP.err='';
     mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
     mr.onstop=function(){
       try{st.getTracks().forEach(function(t){t.stop();});}catch(e){}
@@ -3424,7 +3459,78 @@ window.ghSpkRec=function(){
   });
 };
 
+/* ---------- التقييم التلقائي: اختياري، بعد موافقة، ونتيجته تقديرية ---------- */
+window.ghSpkAskAsr=function(){
+  if(!asrApi()){SP.noApi=true;SP.consent=false;SP.msg='المتصفح ده مش بيدعم التقييم التلقائي. استخدم التسجيل العادي.';SP.stars=0;SP.heard='';renderSpeak();return;}
+  SP.ask=true;renderSpeak();
+};
+window.ghSpkAsrNo=function(){
+  SP.ask=false;SP.consent=false;SP.msg='';SP.stars=0;SP.heard='';renderSpeak();
+};
+window.ghSpkAsrYes=function(){
+  SP.ask=false;SP.consent=true;SP.msg='';SP.stars=0;SP.heard='';renderSpeak();
+  ghSpkListen();
+};
+function setAsrMsg(t){var el=document.getElementById('spkAsrMsg');if(el)el.textContent=t||'';}
+
+window.ghSpkListen=function(){
+  if(SP.busy)return;
+  var w=SP.list[SP.i];if(!w)return;
+  var SR=asrApi();
+  if(!SR){SP.consent=false;SP.msg='المتصفح ده مش بيدعم التقييم التلقائي. استخدم التسجيل العادي.';SP.stars=0;SP.heard='';renderSpeak();return;}
+  try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+  SP.busy=true;
+  setAsrMsg('بسمعك... اتكلم دلوقتي 🎤');
+  var done=false,rec;
+  try{rec=new SR();}catch(e){SP.busy=false;SP.msg='مش قادر أبدأ التقييم التلقائي على الجهاز ده. استخدم التسجيل العادي.';SP.stars=0;SP.heard='';renderSpeak();return;}
+  SP.rec=rec;
+  rec.lang='en-US';rec.continuous=false;rec.interimResults=false;
+  try{rec.maxAlternatives=1;}catch(e){}
+  rec.onresult=function(ev){
+    if(done)return;done=true;SP.busy=false;
+    var heard='',conf=0;
+    try{heard=ev.results[0][0].transcript||'';conf=ev.results[0][0].confidence||0;}catch(e){}
+    gradeAsr(heard,conf);
+  };
+  rec.onerror=function(ev){
+    if(done)return;done=true;SP.busy=false;
+    var code=(ev&&ev.error)||'';
+    SP.stars=0;SP.heard='';
+    if(code==='no-speech'||code==='aborted'){SP.msg='مسمعتش حاجة. دوس 🎤 تاني واتكلم قريب من المايك.';}
+    else if(code==='network'){SP.msg='التقييم التلقائي محتاج نت، والنت مش شغال دلوقتي. استخدم التسجيل العادي.';}
+    else if(code==='not-allowed'||code==='service-not-allowed'){SP.msg='المايك أو خدمة التعرّف مرفوضة على الجهاز ده. استخدم التسجيل العادي.';}
+    else if(code==='language-not-supported'){SP.msg='التقييم التلقائي للإنجليزي مش مدعوم على الجهاز ده. استخدم التسجيل العادي.';}
+    else {SP.msg='التقييم التلقائي مش شغال دلوقتي. استخدم التسجيل العادي.';}
+    renderSpeak();
+  };
+  rec.onend=function(){
+    if(done)return;done=true;SP.busy=false;
+    if(!SP.msg)setAsrMsg('مسمعتش حاجة. جرّب تاني.');
+  };
+  try{rec.start();}catch(e){done=true;SP.busy=false;SP.msg='مش قادر أبدأ التقييم التلقائي على الجهاز ده. استخدم التسجيل العادي.';SP.stars=0;renderSpeak();}
+};
+
+function gradeAsr(heard,conf){
+  var w=SP.list[SP.i];if(!w)return;
+  var target=norm(w[0]),n=norm(heard),s=sim(n,target);
+  SP.heard=heard;SP.conf=conf||0;
+  if(!n||SP.conf<0.45){
+    SP.stars=0;
+    SP.msg='مش واضح إني سمعت الكلمة. قرّب من المايك وجرّب تاني.';
+  }else if(n===target||s>=0.9){
+    SP.stars=3;SP.msg='سمعت الكلمة مظبوط 👏';
+  }else if(s>=0.58){
+    SP.stars=2;SP.msg='قريب - جرّب تاني وخد ٣ نجوم';
+  }else{
+    SP.stars=1;SP.msg='مختلفة عن الكلمة - اسمعها الأول وبعدين انطق';
+  }
+  renderSpeak();
+  if(SP.stars&&SP.stars<3)say(w[0]);
+}
+
 window.ghSpkStopAll=function(){
+  try{if(SP.rec){SP.rec.onresult=null;SP.rec.onerror=null;SP.rec.onend=null;SP.rec.stop();}}catch(e){}
+  SP.rec=null;SP.busy=false;
   try{if(SP.mr)SP.mr.stop();}catch(e){}
   try{if(SP.stream)SP.stream.getTracks().forEach(function(t){t.stop();});}catch(e){}
   SP.mr=null;SP.stream=null;

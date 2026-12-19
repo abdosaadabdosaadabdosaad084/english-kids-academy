@@ -6,7 +6,7 @@
    كمان: التنقل بقى network-first بمهلة ٦ ثواني و fallback من الكاش أو شاشة بسيطة،
    فمفيش شاشة بيضا على نت ضعيف.
    الفيديوهات (/videos/) مش داخلة الكاش خالص - بتيجي من النت على طول عشان التطبيق يفضل صغير. */
-const CACHE = 'ghazal-v56';
+const CACHE = 'ghazal-v57';
 const OFFLINE_URL = 'index.html';
 const ASSETS = [
   './',
