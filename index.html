@@ -389,7 +389,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V66 - Ghazal - التطبيق مجاني - التحدي بيبدأ من جديد كل مرة</div>
+<div class="sub">V67 - Ghazal - التطبيق مجاني - نسخة APK جديدة</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -1851,6 +1851,7 @@ renderHomeProgress();
 SPEECH.refresh();
 /* ===== v37: شاشة الترحيب - التثبيت إجباري قبل أي حاجة (مفيش فتح من غير تثبيت) ===== */
 function ghStandalone(){
+  if(window.__GZ_APP_SHELL)return true; /* V67: نسخة الـ APK - مفيش شاشة تثبيت */
   try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return true;}catch(e){}
   try{if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches)return true;}catch(e){}
   if(window.navigator.standalone===true)return true;
@@ -1894,6 +1895,7 @@ window.ghWelcomeInstall=function(){
   var steps=document.getElementById('installSteps');
   var deferred=null, installed=false;
   function isStandalone(){
+    if(window.__GZ_APP_SHELL)return true; /* V67 */
     try{if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return true;}catch(e){}
     try{if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches)return true;}catch(e){}
     if(window.navigator.standalone===true)return true;
