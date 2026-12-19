@@ -237,6 +237,7 @@ h1{text-align:center;font-size:26px}
 
 /* ===== v35: التمرين والمراجعة والتقدم ===== */
 .card.c-review{background:#7c3aed}
+.card.c-sawti{background:#0d9488;color:#fff}
 .card.c-prog{background:#0891b2}
 .pr-start{width:100%;margin-top:14px;padding:16px;border-radius:12px;border:none;background:#7c3aed;color:#fff;font-weight:900;font-size:17px;font-family:'Cairo',sans-serif}
 .pr-num{text-align:center;font-weight:900;color:#facc15;font-size:14px;margin-bottom:8px}
@@ -389,7 +390,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V69 - Ghazal - التطبيق مجاني - التسجيل شغال جوه الـ APK</div>
+<div class="sub">V70 - Ghazal - التطبيق مجاني - التسجيل شغال جوه الـ APK</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -404,7 +405,7 @@ body.gate-on #lockView{display:none!important}
 <div class="card c-img full" onclick="showImages()">📚 100 صورة مترجمة - مطابقة</div>
 <div class="card c-gal full" onclick="showGallery()">📷 معرض صور</div>
 <div class="card c-course full" onclick="showCourse()">🌸 كورس Ghazal</div>
-<div class="card c-review" onclick="showReview()">🔁<br>مراجعة الأخطاء<span id="reviewCount"></span></div>
+<div class="card c-sawti" onclick="openSawti()">🎙️<br>صوتي</div>
 </div>
 </div>
 <div id="planView" style="display:none">
@@ -2195,6 +2196,11 @@ function badge(){
   if(el)el.textContent=n?(' ('+n+')'):'';
 }
 window.ghPracticeBadge=badge;
+
+/* ---------- فتح تطبيق صوتي ---------- */
+function openSawti(){
+  location.href='sawti.html';
+}
 
 function questionHtml(cid,q){
   var h='<div class="pr-card" id="'+cid+'">';
