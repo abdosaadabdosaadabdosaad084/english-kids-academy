@@ -1,3 +1,20 @@
+window.__gzRecPerm=function(state){
+  if(state==='granted'){SP.nrec=true;SP.err='';renderSpeak();setSpkMsg('بسجل... اتكلم دلوقتي، ولما تخلص دوس ⏹');return;}
+  SP.nrec=false;
+  SP.err=(state==='blocked')?'blocked':'perm';
+  renderSpeak();
+};
+window.ghSpkRecPerm=function(){try{if(window.GZRec&&GZRec.requestPermission)GZRec.requestPermission();}catch(e){}};
+window.ghSpkRecSettings=function(){try{if(window.GZRec&&GZRec.openSettings)GZRec.openSettings();}catch(e){}};
+function ghShowAppVersion(){
+  if(!window.__GZ_APP_VERSION)return;
+  var el=document.querySelector('.sub');
+  if(el && el.textContent.indexOf('تطبيق ')<0){ el.textContent = el.textContent + ' · تطبيق ' + window.__GZ_APP_VERSION; }
+}
+if(document.readyState!=='loading'){ghShowAppVersion();}
+document.addEventListener('DOMContentLoaded',ghShowAppVersion);
+setTimeout(ghShowAppVersion,700);
+setTimeout(ghShowAppVersion,2200);
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -390,7 +407,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V71 - Ghazal - التطبيق مجاني - التسجيل شغال جوه الـ APK</div>
+<div class="sub">V72 - Ghazal - التطبيق مجاني - التسجيل شغال جوه الـ APK</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -3361,9 +3378,20 @@ var SP={list:[],i:0,url:null,mr:null,stream:null,nrec:false,busy:false,err:'',ok
 function setSpkMsg(t){var el=document.getElementById('spkMsg');if(el)el.textContent=t||'';}
 function nativeRec(){try{return !!(window.GZRec&&window.GZRec.isAvailable&&window.GZRec.isAvailable());}catch(e){return false;}}
 function recSupported(){return nativeRec()||!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);}
-window.__gzRecDone=function(b64,mime){
+window.__gzRecDone=function(v,mime){
   SP.nrec=false;
-  try{SP.url='data:'+((mime&&mime.indexOf('audio/')===0)?mime:'audio/mp4')+';base64,'+b64;}catch(e){SP.url=null;}
+  var isUrl=(typeof v==='string')&&/^(https?:|\/|blob:)/.test(v);
+  if(isUrl){
+    fetch(v,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.blob();}).then(function(b){
+      var mt=(mime&&mime.indexOf('audio/')===0)?mime:(b.type||'audio/wav');
+      try{SP.url=URL.createObjectURL(b.slice(0,b.size,mt));}catch(e){SP.url=URL.createObjectURL(b);}
+      SP.err='';renderSpeak();
+      var a=document.getElementById('spkAudio');
+      if(a){try{var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+    }).catch(function(){SP.err='native';renderSpeak();});
+    return;
+  }
+  try{SP.url='data:'+((mime&&mime.indexOf('audio/')===0)?mime:'audio/mp4')+';base64,'+v;}catch(e){SP.url=null;}
   SP.err='';
   renderSpeak();
   var a=document.getElementById('spkAudio');
@@ -3371,7 +3399,7 @@ window.__gzRecDone=function(b64,mime){
 };
 window.__gzRecErr=function(code){
   SP.nrec=false;
-  SP.err=(code==='denied')?'denied':((code==='too-long')?'too-long':'unsupported');
+  SP.err=(code==='denied')?'denied':((code==='too-long')?'too-long':((code==='short')?'short':'native'));
   renderSpeak();
 };
 function asrApi(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
@@ -3395,7 +3423,24 @@ function spkRecUi(){
     h+='<div class="sk-warn">التسجيل طال أوي. سجّل الكلمة لوحدها في ثانية أو ثانيتين وجرّب تاني.</div>';
   }
   if(SP.err==='denied'){
-    h+='<div class="sk-warn">المايك مقفول. من إعدادات المتصفح اختار «السماح بالمايك» للتطبيق ده وجرّب تاني.</div>';
+    if(window.__GZ_APP_SHELL){
+      h+='<div class="sk-warn">الميكروفون مرفوض للتطبيق. افتح إعدادات التطبيق وفعّل «الميكروفون» وجرّب تاني.</div>';
+      h+='<button class="sk-mic" onclick="ghSpkRecSettings()">⚙️ افتح إعدادات التطبيق</button>';
+    }else{
+      h+='<div class="sk-warn">المايك مقفول. من إعدادات المتصفح اختار «السماح بالمايك» للتطبيق ده وجرّب تاني.</div>';
+    }
+  }
+  if(SP.err==='perm'){
+    h+='<div class="sk-warn">لازم تسمح للميكروفون للتطبيق الأول. دوس «اسمح للميكروفون» ووافق على الطلب اللي هيطلع، والتسجيل هيبدأ لوحده.</div>';
+    h+='<button class="sk-mic" onclick="ghSpkRecPerm()">🎤 اسمح للميكروفون</button>';
+  }
+  if(SP.err==='blocked'){
+    h+='<div class="sk-warn">الميكروفون مرفوض للتطبيق ومش هيقدر يسأل تاني لوحده. افتح إعدادات التطبيق ← الأذونات ← الميكروفون، فعّله، وارجع جرب.</div>';
+    h+='<button class="sk-mic" onclick="ghSpkRecSettings()">⚙️ افتح إعدادات التطبيق</button>';
+  }
+  if(SP.err==='native'||SP.err==='short'){
+    h+='<div class="sk-warn">'+(SP.err==='short'?'التسجيل كان قصير أوي. اتكلم ثانية كاملة وجرّب تاني.':'حصلت مشكلة في بدء التسجيل. جرّب تاني.')+'</div>';
+    h+='<button class="sk-mic" onclick="ghSpkRec()">🎙️ جرّب تاني</button>';
   }
   var isRec=!!(SP.mr||SP.nrec);
   h+='<button class="sk-mic'+(isRec?' rec':'')+'" id="spkRecBtn" onclick="ghSpkRec()">'+(isRec?'⏹ وقّف التسجيل':'🎙️ سجّل صوتك')+'</button>';
@@ -3502,12 +3547,15 @@ window.ghSpkSelf=function(ok){
 
 window.ghSpkRec=function(){
   if(nativeRec()){
-    if(SP.nrec){SP.nrec=false;setSpkMsg('بجهز التسجيل...');try{window.GZRec.stop();}catch(e){SP.err='unsupported';renderSpeak();}return;}
+    if(SP.nrec){SP.nrec=false;setSpkMsg('بجهز التسجيل...');try{window.GZRec.stop();}catch(e){SP.err='native';renderSpeak();}return;}
     ghSpkClear();
-    SP.err='';SP.nrec=true;
-    try{window.GZRec.start();}catch(e){SP.nrec=false;SP.err='unsupported';renderSpeak();return;}
+    SP.err='';
+    var st='error';
+    try{ st=String(window.GZRec.start()||'ok'); }catch(e){ st='error'; }
+    if(st==='ok'){ SP.nrec=true; renderSpeak(); setSpkMsg('بسجل... اتكلم دلوقتي، ولما تخلص دوس ⏹'); return; }
+    SP.nrec=false;
+    SP.err=(st==='no_permission')?'perm':((st==='blocked')?'blocked':'native');
     renderSpeak();
-    setSpkMsg('بسجل... اتكلم دلوقتي، ولما تخلص دوس ⏹');
     return;
   }
   if(SP.mr){try{SP.mr.stop();}catch(e){}return;}
