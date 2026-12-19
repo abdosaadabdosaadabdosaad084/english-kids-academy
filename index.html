@@ -390,7 +390,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V70 - Ghazal - التطبيق مجاني - التسجيل شغال جوه الـ APK</div>
+<div class="sub">V71 - Ghazal - التطبيق مجاني - التسجيل شغال جوه الـ APK</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -2199,8 +2199,9 @@ window.ghPracticeBadge=badge;
 
 /* ---------- فتح تطبيق صوتي ---------- */
 function openSawti(){
-  location.href='sawti.html';
+  location.href='sawti-app.html';
 }
+window.openSawti=openSawti;
 
 function questionHtml(cid,q){
   var h='<div class="pr-card" id="'+cid+'">';
