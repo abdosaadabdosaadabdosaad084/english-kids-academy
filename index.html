@@ -374,11 +374,11 @@ body.gate-on #lockView{display:none!important}
 .sk-consent { background:#fef9c3;border:3px solid #eab308;border-radius:12px;padding:10px;margin-top:10px;font-weight:900;font-size:14px;line-height:1.8;color:#713f12;text-align:right }
 .sk-asr-link { display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px dashed #7c3aed;background:#f5f3ff;color:#4c1d95;font-weight:900;font-size:15px;font-family:'Cairo',sans-serif }
 .sk-mic.asr { border-color:#7c3aed;background:#ede9fe;color:#4c1d95 }
-/* V59/V60: كروت الرئيسية أتنين في السطر - أصغر وأخف */
-.card{min-height:70px;padding:9px 4px;font-size:15px;line-height:1.28;border-radius:12px}
-.card span{display:block;font-size:10px;line-height:1.45;margin-top:2px;font-weight:800;opacity:.95}
-.grid{gap:8px}
-@media (max-width:360px){.card{font-size:13.5px;min-height:64px;padding:8px 3px}.card span{font-size:9.5px}}
+/* V64: كروت الرئيسية أتنين في السطر - أكبر وتغطي الشاشة */
+.card{min-height:clamp(80px,calc((100vh - 235px)/7),150px);padding:13px 6px;font-size:17px;line-height:1.3;border-radius:14px}
+.card span{display:block;font-size:11px;line-height:1.45;margin-top:3px;font-weight:800;opacity:.95}
+.grid{gap:10px}
+@media (max-width:360px){.card{font-size:15.5px;padding:11px 4px}.card span{font-size:10px}}
 /* V62: زرار تحميل ملف APK على شاشة التثبيت */
 .wl-apk{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;background:#312e81;border:2px solid #facc15;color:#facc15;font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;text-decoration:none;box-sizing:border-box}
 .wl-apk:active{background:#3730a3}
@@ -389,7 +389,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V63 - Ghazal - التطبيق مجاني - تحميل مباشر للـ APK</div>
+<div class="sub">V64 - Ghazal - التطبيق مجاني - صوت للصح والغلط</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -536,6 +536,11 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 </div>
 <div id="settingsView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">⚙️ الإعدادات</span><button onclick="showHome()">🏠</button></div>
+<div class="set-box">
+<h3>🔔 صوت الصح والغلط</h3>
+<button id="sfxBtn" data-nosay onclick="gzSfxToggle()">🔔 الصوت شغال</button>
+<div class="set-note">الإجابة الصح: تصفيق. الإجابة الغلط: جرس تنبيه. الأصوات متولدة جوه التطبيق نفسه، مفيش ملفات ولا نت.</div>
+</div>
 <div class="set-box">
 <h3>🗣️ صوت النطق والسرعة</h3>
 <div style="font-size:13px;font-weight:900;line-height:1.9;color:#111">التطبيق بينطق بصوت الجهاز نفسه. الكلام الإنجليزي بيتنطق بصوت إنجليزي بس - مينفعش صوت عربي يقرا إنجليزي. ولو سبتها «تلقائي» بيختار أحسن صوت إنجليزي موجود على الجهاز، والسرعة الافتراضية أبطأ شوية عشان الأطفال.</div>
@@ -1196,7 +1201,7 @@ function bdCoverage(w){
 }
 function setBoardText(w,txt){let el=boardInput(w);if(!el)return;el.value=String(txt==null?'':txt);setCaret(w,el.value.length);renderBoardText(w);}
 function insertAtCaret(w,ch){let el=boardInput(w);if(!el)return;let v=el.value;let s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;el.value=v.slice(0,s)+ch+v.slice(d);setCaret(w,s+String(ch).length);renderBoardText(w);}
-function clearBoard(w){let b=boards[w];b.ctx.clearRect(0,0,b.canvas.width,b.canvas.height);setBoardText(w,'');}
+function clearBoard(w){let b=boards[w];b.ctx.clearRect(0,0,b.canvas.width,b.canvas.height);setBoardText(w,'');/* V64: المسح بيقفل الكيبورد كمان عشان السبورة تبان */try{let el=boardInput(w);if(el&&el.blur)el.blur();}catch(e){}try{if(document.activeElement&&document.activeElement!==document.body&&document.activeElement.blur)document.activeElement.blur();}catch(e){}try{let c=b&&b.canvas;if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'});}catch(e){}}
 function delBack(w){let el=boardInput(w);if(!el)return;let v=el.value,s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;if(s!==d){el.value=v.slice(0,s)+v.slice(d);setCaret(w,s);renderBoardText(w);return;}if(s<=0){setCaret(w,0);return;}el.value=v.slice(0,s-1)+v.slice(s);setCaret(w,s-1);renderBoardText(w);}
 function delForward(w){let el=boardInput(w);if(!el)return;let v=el.value,s=el.selectionStart,d=el.selectionEnd;if(s==null)s=v.length;if(d==null)d=s;if(s!==d){el.value=v.slice(0,s)+v.slice(d);setCaret(w,s);renderBoardText(w);return;}if(s>=v.length){setCaret(w,v.length);return;}el.value=v.slice(0,s)+v.slice(s+1);setCaret(w,s);renderBoardText(w);}
 function delOne(w){delBack(w);}
@@ -1497,7 +1502,7 @@ function renderGrammar(){
 }
 function checkGQ(btn,i,j,chosen){
   var box=btn.closest('.qbox'); if(!box||box.dataset.done)return; box.dataset.done='1';
-  var corr=+box.dataset.c, btns=box.querySelectorAll('button'), ok=(chosen===corr);
+  var corr=+box.dataset.c, btns=box.querySelectorAll('button'), ok=(chosen===corr);try{(ok?window.gzSfxOk:window.gzSfxNo)();}catch(e){}
   if(ok){btn.classList.add('correct');}else{btn.classList.add('wrong');if(btns[corr])btns[corr].classList.add('correct');}
   btns.forEach(function(b){b.disabled=true;});
   P.gq[i+'-'+j]={c:chosen,ok:ok?1:0}; saveProgress(); renderHomeProgress();
@@ -1610,7 +1615,7 @@ function restoreChallenge(){
   document.getElementById('scoreBox').innerText=`النقاط: ${score} / 100`;
 }
 renderChallenge();
-function checkQ(btn,chosen,correct){let p=btn.parentElement;if(p.dataset.done)return;p.dataset.done='1';let btns=p.querySelectorAll('button');let ok=chosen===correct;if(ok){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');btns[correct].classList.add('correct');}document.getElementById('scoreBox').innerText=`النقاط: ${score} / 100`;P.challenge[p.dataset.q]={c:chosen,ok:ok?1:0};saveProgress();renderHomeProgress();}
+function checkQ(btn,chosen,correct){let p=btn.parentElement;if(p.dataset.done)return;p.dataset.done='1';let btns=p.querySelectorAll('button');let ok=chosen===correct;try{(ok?window.gzSfxOk:window.gzSfxNo)();}catch(e){}if(ok){btn.classList.add('correct');score++;}else{btn.classList.add('wrong');btns[correct].classList.add('correct');}document.getElementById('scoreBox').innerText=`النقاط: ${score} / 100`;P.challenge[p.dataset.q]={c:chosen,ok:ok?1:0};saveProgress();renderHomeProgress();}
 let lessons=[["Hello, my name is Sara","أهلا، اسمي سارة"],["I am 10 years old","عندي 10 سنين"],["I go to school every day","أنا بروح المدرسة كل يوم"],["This is my book","هذا كتابي"],["I love my family","أنا بحب عيلتي"],["My father is a teacher","بابا مدرس"],["My mother is a doctor","ماما دكتورة"],["I like apples and bananas","بحب التفاح والموز"],["The cat is black","القطة لونها أسود"],["I can swim very well","أنا بعرف أعوم كويس جدا"],["What is your name?","اسمك ايه؟"],["Where do you live?","انت ساكن فين؟"],["How are you today?","عامل ايه النهاردة؟"],["Thank you very much","شكرا جدا ليك"],["Good morning teacher","صباح الخير يا معلم"],["See you tomorrow","أشوفك بكرة"],["I want water please","عايز مية لو سمحت"],["Open the door please","افتح الباب لو سمحت"],["I am happy today","أنا مبسوط النهاردة"],["I love learning English","بحب أتعلم انجليزي"]];
 function speakLessonAr(i){SPEECH.say(lessons[i][1],'ar');}
 function speakLesson(i){if(window.event)event.stopPropagation();SPEECH.say(lessons[i][0],'en',{rate:0.75});}
@@ -2199,6 +2204,7 @@ function recordAnswer(st,ok,q){
 function feedback(cid,st,ok){
   var q=st.q;
   var right=(q.type==='order')?q.en:q.opts[q.ans];
+  try{(ok?window.gzSfxOk:window.gzSfxNo)();}catch(e){}
   var res=recordAnswer(st,ok,q);
   var fb=document.getElementById(cid+'-fb');
   if(fb){
@@ -3255,7 +3261,7 @@ window.ghSrsSay=function(){
 window.ghSrsPick=function(i){
   if(Q.answered||!Q.cur)return;
   Q.answered=true;
-  var ok=(i===Q.cur.ans);
+  var ok=(i===Q.cur.ans);try{(ok?window.gzSfxOk:window.gzSfxNo)();}catch(e){}
   var btns=document.querySelectorAll('#srsOpts button'),k;
   for(k=0;k<btns.length;k++){
     var idx=parseInt(btns[k].getAttribute('data-i'),10);
@@ -3591,6 +3597,80 @@ window.showHome=function(){
       return r;
     };
   });
+})();
+</script>
+<script>
+/* V64: صوت الصح والغلط - متولد جوه التطبيق (Web Audio) - مفيش ملفات ولا نت */
+(function(){
+  var KEY='ghazal_sfx_v1', on=true;
+  try{ if(localStorage.getItem(KEY)==='0') on=false; }catch(e){}
+  var ctx=null;
+  function ac(){
+    var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    if(!ctx){ try{ ctx=new C(); }catch(e){ return null; } }
+    if(ctx.state==='suspended'){ try{ ctx.resume(); }catch(e){} }
+    return ctx;
+  }
+  function out(c,vol){ var g=c.createGain(); g.gain.value=vol; g.connect(c.destination); return g; }
+  function noise(c,dur){
+    var n=Math.max(1,Math.floor(c.sampleRate*dur)), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0);
+    for(var i=0;i<n;i++) d[i]=Math.random()*2-1;
+    return b;
+  }
+  function applause(c){
+    var o=out(c,0.55), t0=c.currentTime;
+    var src=c.createBufferSource(); src.buffer=noise(c,1.8);
+    var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1900; bp.Q.value=0.9;
+    var g=c.createGain(); g.gain.setValueAtTime(0.0001,t0);
+    var t=t0;
+    while(t<t0+1.35){
+      g.gain.setValueAtTime(0.45+Math.random()*0.55,t);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.035+Math.random()*0.03);
+      t+=0.035+Math.random()*0.05;
+    }
+    src.connect(bp); bp.connect(g); g.connect(o); src.start(t0); src.stop(t0+1.8);
+    var s2=c.createBufferSource(); s2.buffer=noise(c,1.2);
+    var hp=c.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2800;
+    var g2=c.createGain(); g2.gain.setValueAtTime(0.0001,t0+0.12);
+    g2.gain.linearRampToValueAtTime(0.14,t0+0.35);
+    g2.gain.exponentialRampToValueAtTime(0.001,t0+1.3);
+    s2.connect(hp); hp.connect(g2); g2.connect(o); s2.start(t0+0.12); s2.stop(t0+1.32);
+  }
+  function alarm(c){
+    var o=out(c,0.4), t0=c.currentTime;
+    for(var k=0;k<2;k++){
+      var t=t0+k*0.45;
+      var a=c.createOscillator(), b=c.createOscillator(), g=c.createGain();
+      a.type='square'; a.frequency.value=880;
+      b.type='square'; b.frequency.value=1320;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.linearRampToValueAtTime(0.45,t+0.02);
+      g.gain.setValueAtTime(0.45,t+0.15);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.38);
+      a.connect(g); b.connect(g); g.connect(o);
+      a.start(t); a.stop(t+0.4); b.start(t); b.stop(t+0.4);
+    }
+  }
+  window.gzSfxIsOn=function(){ return on; };
+  window.gzSfxOk=function(){ if(!on) return; var c=ac(); if(!c) return; try{ applause(c); }catch(e){} };
+  window.gzSfxNo=function(){ if(!on) return; var c=ac(); if(!c) return; try{ alarm(c); }catch(e){} };
+  window.gzSfxPaint=function(){
+    var b=document.getElementById('sfxBtn'); if(!b) return;
+    b.textContent = on ? '🔔 الصوت شغال - دوس تقفله' : '🔇 الصوت مقفول - دوس تشغله';
+    b.style.background = on ? '#22c55e' : '#6b7280';
+  };
+  window.gzSfxToggle=function(){
+    on=!on;
+    try{ localStorage.setItem(KEY, on?'1':'0'); }catch(e){}
+    window.gzSfxPaint();
+    if(on) window.gzSfxOk();
+  };
+  window.gzSfxPaint();
+  window.gzSfxWake=function(){ ac(); };
+  try{
+    document.addEventListener('touchstart', function(){ ac(); }, {once:true, passive:true});
+    document.addEventListener('click', function(){ ac(); }, {once:true});
+  }catch(e){}
 })();
 </script>
 </body>
