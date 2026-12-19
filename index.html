@@ -386,7 +386,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V60 - Ghazal - التطبيق مجاني - رئيسية أخف وكروت أصغر</div>
+<div class="sub">V61 - Ghazal - التطبيق مجاني - رئيسية أخف</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -403,15 +403,14 @@ body.gate-on #lockView{display:none!important}
 <div class="card c-course full" onclick="showCourse()">🌸 كورس Ghazal</div>
 <div class="card c-review" onclick="showReview()">🔁<br>مراجعة الأخطاء<span id="reviewCount"></span></div>
 </div>
-<div class="bottom-bar" style="margin-top:10px"><button onclick="showSettings()">⚙️ الإعدادات وكلمة السر</button></div>
 </div>
 <div id="planView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🗺️ خطتي - ٣٠ يوم</span><button onclick="showHome()">🏠</button></div>
 <div id="planBody"></div>
-<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
+<div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showSettings()">⚙️ الإعدادات</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
 <div id="boardEnView" style="display:none">
-<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button class="on" data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button class="on" data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showSettings()" data-nosay title="الإعدادات">⚙️</button><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micEn"><button type="button" class="mic-btn" id="micBtnEn" data-nosay onclick="toggleMic('en')">🎤 ابدأ المايك</button><span id="micTxtEn">المايك واقف - دوس 🎤 وبعدها اتكلم انجليزي</span></div>
 <div class="voice-note" id="voiceNoteEn"></div>
 <div class="strips" id="stripsEn">
@@ -424,7 +423,7 @@ body.gate-on #lockView{display:none!important}
 <div class="caret-row"><button data-nosay onclick="caretMove('en',-1)">◀ شمال</button><button data-nosay onclick="caretMove('en',1)">يمين ▶</button><button data-nosay onclick="caretTo('en',0)">البداية</button><button data-nosay onclick="caretTo('en',-1)">النهاية</button><button data-nosay onclick="toggleKb('en')">كيبورد</button></div>
 </div>
 <div id="boardArView" style="display:none">
-<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button class="on" data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showHome()">🏠</button></div>
+<div class="topbar"><button onclick="showHome()">‹ رجوع</button><span class="board-tabs"><button data-nosay onclick="showBoard('en')">🇺🇸 إنجليزي</button><button class="on" data-nosay onclick="showBoard('ar')">🇪🇬 عربي</button></span><button onclick="showSettings()" data-nosay title="الإعدادات">⚙️</button><button onclick="showHome()">🏠</button></div>
 <div class="mic-live" id="micAr"><button type="button" class="mic-btn" id="micBtnAr" data-nosay onclick="toggleMic('ar')">🎤 ابدأ المايك</button><span id="micTxtAr">المايك واقف - دوس 🎤 وبعدها اتكلم عربي</span></div>
 <div class="voice-note" id="voiceNoteAr"></div>
 <div class="strips" id="stripsAr">
@@ -534,11 +533,6 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 </div>
 <div id="settingsView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">⚙️ الإعدادات</span><button onclick="showHome()">🏠</button></div>
-<div class="set-box">
-<h3>🔒 قفل التطبيق</h3>
-<button style="background:#dc2626" data-nosay onclick="lockNow()">اقفل التطبيق دلوقتي</button>
-<div class="set-note">هيطلب كود التفعيل تاني. نفس الكود هيفضل مربوط بالجهاز ده، وهتحتاج نت وقت التفعيل.</div>
-</div>
 <div class="set-box">
 <h3>🗣️ صوت النطق والسرعة</h3>
 <div style="font-size:13px;font-weight:900;line-height:1.9;color:#111">التطبيق بينطق بصوت الجهاز نفسه. الكلام الإنجليزي بيتنطق بصوت إنجليزي بس - مينفعش صوت عربي يقرا إنجليزي. ولو سبتها «تلقائي» بيختار أحسن صوت إنجليزي موجود على الجهاز، والسرعة الافتراضية أبطأ شوية عشان الأطفال.</div>
