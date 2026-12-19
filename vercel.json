@@ -6,8 +6,5 @@
         { "key": "Content-Type", "value": "application/vnd.android.package-archive" }
       ]
     }
-  ],
-  "rewrites": [
-    { "source": "/Ghazal.apk", "destination": "/Ghazal-105.apk" }
   ]
 }
