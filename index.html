@@ -1,20 +1,3 @@
-window.__gzRecPerm=function(state){
-  if(state==='granted'){SP.nrec=true;SP.err='';renderSpeak();setSpkMsg('بسجل... اتكلم دلوقتي، ولما تخلص دوس ⏹');return;}
-  SP.nrec=false;
-  SP.err=(state==='blocked')?'blocked':'perm';
-  renderSpeak();
-};
-window.ghSpkRecPerm=function(){try{if(window.GZRec&&GZRec.requestPermission)GZRec.requestPermission();}catch(e){}};
-window.ghSpkRecSettings=function(){try{if(window.GZRec&&GZRec.openSettings)GZRec.openSettings();}catch(e){}};
-function ghShowAppVersion(){
-  if(!window.__GZ_APP_VERSION)return;
-  var el=document.querySelector('.sub');
-  if(el && el.textContent.indexOf('تطبيق ')<0){ el.textContent = el.textContent + ' · تطبيق ' + window.__GZ_APP_VERSION; }
-}
-if(document.readyState!=='loading'){ghShowAppVersion();}
-document.addEventListener('DOMContentLoaded',ghShowAppVersion);
-setTimeout(ghShowAppVersion,700);
-setTimeout(ghShowAppVersion,2200);
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -626,6 +609,15 @@ window.CONV_DATA={"levels":[{"id":"mabadee","label":"مبادئ","conversations"
 <script>
 function hideAll(){['homeView','boardEnView','boardArView','assistantView','convView','convItemView','imgView','challengeView','grammarView','galleryView','courseView','settingsView','practiceView','reviewView','progressView','planView','videosView','pronView','srsView','speakView'].forEach(id=>document.getElementById(id).style.display='none');if(window.ghPlanBarHide)window.ghPlanBarHide();}
 function showHome(){stopMic();hideAll();document.getElementById('homeView').style.display='block';if(window.ghPracticeBadge)window.ghPracticeBadge();}
+function ghShowAppVersion(){
+  if(!window.__GZ_APP_VERSION)return;
+  var el=document.querySelector('.sub');
+  if(el && el.textContent.indexOf('تطبيق ')<0){ el.textContent = el.textContent + ' · تطبيق ' + window.__GZ_APP_VERSION; }
+}
+if(document.readyState!=='loading'){ghShowAppVersion();}
+document.addEventListener('DOMContentLoaded',ghShowAppVersion);
+setTimeout(ghShowAppVersion,700);
+setTimeout(ghShowAppVersion,2200);
 function showBoard(which){hideAll();document.getElementById(which==='en'?'boardEnView':'boardArView').style.display='flex';SPEECH.refresh();fitCanvas(which);renderBoardText(which);stopMic();}
 function showAssistant(){stopMic();hideAll();document.getElementById('assistantView').style.display='block';searchAssist();}
 function showConversations(){stopMic();hideAll();document.getElementById('convView').style.display='block';renderConvList();window.scrollTo(0,0);}
@@ -3402,6 +3394,14 @@ window.__gzRecErr=function(code){
   SP.err=(code==='denied')?'denied':((code==='too-long')?'too-long':((code==='short')?'short':'native'));
   renderSpeak();
 };
+window.__gzRecPerm=function(state){
+  if(state==='granted'){SP.nrec=true;SP.err='';renderSpeak();setSpkMsg('بسجل... اتكلم دلوقتي، ولما تخلص دوس ⏹');return;}
+  SP.nrec=false;
+  SP.err=(state==='blocked')?'blocked':'perm';
+  renderSpeak();
+};
+window.ghSpkRecPerm=function(){try{if(window.GZRec&&GZRec.requestPermission)GZRec.requestPermission();}catch(e){}};
+window.ghSpkRecSettings=function(){try{if(window.GZRec&&GZRec.openSettings)GZRec.openSettings();}catch(e){}};
 function asrApi(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
 
 function spkDoneHtml(){
