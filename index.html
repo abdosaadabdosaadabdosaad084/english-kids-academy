@@ -389,7 +389,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V67 - Ghazal - التطبيق مجاني - نسخة APK جديدة</div>
+<div class="sub">V68 - Ghazal - التطبيق مجاني - النطق شغال جوه الـ APK</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -670,6 +670,10 @@ function bidi(s){
 /* ===== محرك النطق v31: طابور + تسخين + انتظار الأصوات + بديل لو مفيش صوت عربي ===== */
 var SPEECH=(function(){
   var ok=(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined');
+  /* V68: جسر النطق للـ APK - الـ WebView مفيهوش speechSynthesis شغال */
+  var NATIVE=(window.GZNative&&typeof window.GZNative.speak==='function'&&window.GZNative.isReady&&window.GZNative.isReady())?window.GZNative:null;
+  var NATIVE_CB={},NATIVE_SEQ=0,NATIVE_GUARDS={};
+  if(NATIVE){ ok=true; window.__gzTts=function(kind,id){var f=NATIVE_CB[id];if(f)f(kind);}; }
   var voices=[],primed=false,queue=[],busy=false,lastStatus='',lastErr='',started=false,dropCount=0,curItem=null,lastCancelAt=-1e9;
   /* v32: حالة النطق + مستمعين، عشان المايك يقف وقت الكلام ما يسمعش صوت التطبيق */
   var speakOn=false,lastEndAt=-1e9,speakAliveAt=0,listeners={start:[],end:[]},speechLog=[],GRACE=600,priming=false;
@@ -687,7 +691,7 @@ var SPEECH=(function(){
   }
   function isSpeaking(){
     var alive=false;
-    try{alive=!!(speechSynthesis.speaking||speechSynthesis.pending);}catch(e){}
+    if(NATIVE){ try{alive=!!NATIVE.isSpeaking();}catch(e){alive=false;} } else { try{alive=!!(speechSynthesis.speaking||speechSynthesis.pending);}catch(e){} }
     if(alive&&!speakAliveAt)speakAliveAt=now();
     if(!alive)speakAliveAt=0;
     if(alive&&speakAliveAt&&(now()-speakAliveAt)>25000)alive=false; /* لو محرك النطق علّق */
@@ -792,6 +796,10 @@ var SPEECH=(function(){
     else setNote('voiceNoteAr','','');
   }
   function refresh(){
+    if(NATIVE){
+      try{ voices=JSON.parse(NATIVE.voices()||'[]')||[]; }catch(e){ voices=[]; }
+      paintNotes(); return voices.length;
+    }
     try{var v=speechSynthesis.getVoices()||[];if(v.length)voices=v;}catch(e){}
     paintNotes();return voices.length;
   }
@@ -851,6 +859,30 @@ var SPEECH=(function(){
       }
       if(queue.length)setTimeout(pump,60);
     }
+    if(NATIVE){
+      var nid='gz'+(++NATIVE_SEQ), nSettled=false;
+      var guard=setTimeout(function(){
+        if(nSettled)return;
+        nSettled=true; delete NATIVE_GUARDS[nid];
+        try{NATIVE.stop();}catch(e){}
+        done('error','no-start');
+      },5000);
+      NATIVE_GUARDS[nid]=guard;
+      NATIVE_CB[nid]=function(kind){
+        if(kind==='start'){ if(nSettled)return; started=true; lastStatus='ok'; setSpeaking(true); clearTimeout(guard); delete NATIVE_GUARDS[nid]; return; }
+        if(nSettled){ delete NATIVE_CB[nid]; return; }
+        nSettled=true; clearTimeout(guard); delete NATIVE_GUARDS[nid]; delete NATIVE_CB[nid];
+        if(kind==='end'){ done('end'); }
+        else if(kind==='interrupted'){ done('cancelled','interrupted'); }
+        else { done('error',kind||'error'); }
+      };
+      var nv=best(item.lang);
+      var nvName=(nv&&(nv.name||nv.voiceURI))||'';
+      var nRate=(vset.rate==='slow'||vset.rate==='fast')?rateValue(item.lang):(item.rate||rateValue(item.lang));
+      try{ NATIVE.speak(String(item.text), (item.lang==='ar')?'ar-EG':'en-US', nRate, nvName, nid); }
+      catch(e){ nSettled=true; clearTimeout(guard); delete NATIVE_CB[nid]; done('error','throw'); }
+      return;
+    }
     try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
     var u;
     try{u=mkUtter(item.text,item.lang,item.rate);}catch(e){busy=false;return;}
@@ -878,6 +910,7 @@ var SPEECH=(function(){
     timer=stage1;
   }
   function wasActive(){
+    if(NATIVE){ try{return !!NATIVE.isSpeaking();}catch(e){return false;} }
     try{return !!(speechSynthesis.speaking||speechSynthesis.pending);}catch(e){return false;}
   }
   function say(text,lang,opts){
@@ -905,10 +938,13 @@ var SPEECH=(function(){
   }
   function stop(){
     queue.length=0;
+    if(NATIVE){ try{NATIVE.stop();}catch(e){} busy=false;curItem=null;
+      try{for(var gk in NATIVE_GUARDS){clearTimeout(NATIVE_GUARDS[gk]);}NATIVE_GUARDS={};NATIVE_CB={};}catch(e){} }
     try{if(speechSynthesis.speaking||speechSynthesis.pending||speechSynthesis.paused){speechSynthesis.cancel();noteCancel();}}catch(e){}
     setSpeaking(false);
   }
   function prime(){
+    if(NATIVE)return;
     if(!ok)return;
     if(!voices.length)refresh();
     try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
@@ -929,7 +965,7 @@ var SPEECH=(function(){
   function status(){
     return {supported:ok,voices:voices.length,ar:listFor('ar').length,en:listFor('en').length,
       arVoice:(best('ar')||{}).name||'',enVoice:(best('en')||{}).name||'',
-      speaking:ok?!!speechSynthesis.speaking:false,paused:ok?!!speechSynthesis.paused:false,
+      speaking:NATIVE?(function(){try{return !!NATIVE.isSpeaking();}catch(e){return false;}}()):(ok?!!speechSynthesis.speaking:false),paused:false,
       lastStatus:lastStatus,lastErr:lastErr,primed:primed,drops:dropCount};
   }
   return {ok:ok,say:say,sayList:sayList,stop:stop,prime:prime,refresh:refresh,status:status,paintNotes:paintNotes,voicesFor:voicesFor,setVoice:setVoice,getVoice:getVoice,getVoiceChoice:getVoiceChoice,setRate:setRate,getRate:getRate,
