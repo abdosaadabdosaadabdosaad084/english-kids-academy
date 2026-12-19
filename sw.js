@@ -6,7 +6,7 @@
    كمان: التنقل بقى network-first بمهلة ٦ ثواني و fallback من الكاش أو شاشة بسيطة،
    فمفيش شاشة بيضا على نت ضعيف.
    الفيديوهات (/videos/) مش داخلة الكاش خالص - بتيجي من النت على طول عشان التطبيق يفضل صغير. */
-const CACHE = 'ghazal-v62';
+const CACHE = 'ghazal-v63';
 const OFFLINE_URL = 'index.html';
 const ASSETS = [
   './',
@@ -65,6 +65,8 @@ self.addEventListener('fetch', function (e) {
 
   /* الفيديوهات مش بتتخزن في الكاش - الطلب بيروح للنت على طول */
   if (url.pathname.indexOf('/videos/') !== -1) return;
+  /* ملف الـ APK مش بيتخزن ومش بيتعترض - عشان أي نسخة جديدة توصلكم على طول */
+  if (/\.apk$/i.test(url.pathname)) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(
