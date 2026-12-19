@@ -389,7 +389,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V68 - Ghazal - التطبيق مجاني - النطق شغال جوه الـ APK</div>
+<div class="sub">V69 - Ghazal - التطبيق مجاني - التسجيل شغال جوه الـ APK</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -3348,11 +3348,25 @@ window.showSrs=function(force){
 };
 
 /* ---------- تدريب النطق: تسجيل محلي افتراضي + تقييم تلقائي اختياري بعد موافقة ---------- */
-var SP={list:[],i:0,url:null,mr:null,stream:null,busy:false,err:'',ok:0,no:0,
+var SP={list:[],i:0,url:null,mr:null,stream:null,nrec:false,busy:false,err:'',ok:0,no:0,
         consent:null,ask:false,heard:'',stars:0,conf:0,msg:''};
 
 function setSpkMsg(t){var el=document.getElementById('spkMsg');if(el)el.textContent=t||'';}
-function recSupported(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);}
+function nativeRec(){try{return !!(window.GZRec&&window.GZRec.isAvailable&&window.GZRec.isAvailable());}catch(e){return false;}}
+function recSupported(){return nativeRec()||!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);}
+window.__gzRecDone=function(b64,mime){
+  SP.nrec=false;
+  try{SP.url='data:'+((mime&&mime.indexOf('audio/')===0)?mime:'audio/mp4')+';base64,'+b64;}catch(e){SP.url=null;}
+  SP.err='';
+  renderSpeak();
+  var a=document.getElementById('spkAudio');
+  if(a){try{var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+};
+window.__gzRecErr=function(code){
+  SP.nrec=false;
+  SP.err=(code==='denied')?'denied':((code==='too-long')?'too-long':'unsupported');
+  renderSpeak();
+};
 function asrApi(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
 
 function spkDoneHtml(){
@@ -3367,15 +3381,19 @@ function spkDoneHtml(){
 function spkRecUi(){
   var h='';
   if(SP.err==='unsupported'){
-    h+='<div class="sk-warn">المتصفح ده مش بيسجل صوت من المايك. اسمع الكلمة من 🔊 وكررها بصوت عالي، وبعدين اسمعها تاني وقارن.</div>';
+    h+='<div class="sk-warn">مش قادر أسجل صوت من المايك دلوقتي. اسمع الكلمة من 🔊 وكررها بصوت عالي، وبعدين اسمعها تاني وقارن.</div>';
     return h;
+  }
+  if(SP.err==='too-long'){
+    h+='<div class="sk-warn">التسجيل طال أوي. سجّل الكلمة لوحدها في ثانية أو ثانيتين وجرّب تاني.</div>';
   }
   if(SP.err==='denied'){
     h+='<div class="sk-warn">المايك مقفول. من إعدادات المتصفح اختار «السماح بالمايك» للتطبيق ده وجرّب تاني.</div>';
   }
-  h+='<button class="sk-mic'+(SP.mr?' rec':'')+'" id="spkRecBtn" onclick="ghSpkRec()">'+(SP.mr?'⏹ وقّف التسجيل':'🎙️ سجّل صوتك')+'</button>';
+  var isRec=!!(SP.mr||SP.nrec);
+  h+='<button class="sk-mic'+(isRec?' rec':'')+'" id="spkRecBtn" onclick="ghSpkRec()">'+(isRec?'⏹ وقّف التسجيل':'🎙️ سجّل صوتك')+'</button>';
   h+='<div class="pr-num" id="spkMsg" style="margin-top:8px;color:#6d28d9;font-size:13px">'+
-     (SP.mr?'بسجل... اتكلم دلوقتي':(SP.url?'سجلت. اسمع نفسك:':'دوس سجّل واتكلم، وبعدها اسمع نفسك'))+'</div>';
+     (isRec?'بسجل... اتكلم دلوقتي':(SP.url?'سجلت. اسمع نفسك:':'دوس سجّل واتكلم، وبعدها اسمع نفسك'))+'</div>';
   if(SP.url){
     h+='<audio class="sk-audio" id="spkAudio" controls src="'+SP.url+'"></audio>';
     h+='<div class="sk-two"><button class="ok" onclick="ghSpkSelf(1)">✅ قولتها صح</button><button class="no" onclick="ghSpkSelf(0)">🔁 محتاج أتدرب</button></div>';
@@ -3476,6 +3494,15 @@ window.ghSpkSelf=function(ok){
 };
 
 window.ghSpkRec=function(){
+  if(nativeRec()){
+    if(SP.nrec){SP.nrec=false;setSpkMsg('بجهز التسجيل...');try{window.GZRec.stop();}catch(e){SP.err='unsupported';renderSpeak();}return;}
+    ghSpkClear();
+    SP.err='';SP.nrec=true;
+    try{window.GZRec.start();}catch(e){SP.nrec=false;SP.err='unsupported';renderSpeak();return;}
+    renderSpeak();
+    setSpkMsg('بسجل... اتكلم دلوقتي، ولما تخلص دوس ⏹');
+    return;
+  }
   if(SP.mr){try{SP.mr.stop();}catch(e){}return;}
   if(!recSupported()){SP.err='unsupported';renderSpeak();return;}
   ghSpkClear();
