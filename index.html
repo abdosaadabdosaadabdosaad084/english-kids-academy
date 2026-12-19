@@ -389,7 +389,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V65 - Ghazal - التطبيق مجاني - تصفيق وجرس حقيقيين</div>
+<div class="sub">V66 - Ghazal - التطبيق مجاني - التحدي بيبدأ من جديد كل مرة</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -983,6 +983,8 @@ document.addEventListener('click',tapSayHandler,false);
 // ====== حفظ التقدم على الجهاز (localStorage) ======
 var PKEY='ghazal_progress_v1';
 var P=loadProgress();
+/* V66: التحدي بيبدأ من جديد كل مرة التطبيق يفتح - إجابات التحدي مش بتتحفظ */
+P.challenge={};
 /* v34: ترحيل علامات المحادثات القديمة من 0..29 لـ old-<i> عشان ما تضيعش */
 (function(){var ch=false;for(var i=0;i<40;i++){if(P.conv[i]){P.conv['old-'+i]=1;delete P.conv[i];ch=true;}}if(ch)saveProgress();})();
 function loadProgress(){var d={challenge:{},grammar:{},conv:{},images:{},gq:{}};try{var raw=localStorage.getItem(PKEY);if(!raw)return d;var o=JSON.parse(raw)||{};['challenge','grammar','conv','images','gq'].forEach(function(k){if(o[k]&&typeof o[k]==='object')d[k]=o[k];});}catch(e){}return d;}
