@@ -374,11 +374,11 @@ body.gate-on #lockView{display:none!important}
 .sk-consent { background:#fef9c3;border:3px solid #eab308;border-radius:12px;padding:10px;margin-top:10px;font-weight:900;font-size:14px;line-height:1.8;color:#713f12;text-align:right }
 .sk-asr-link { display:block;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:2px dashed #7c3aed;background:#f5f3ff;color:#4c1d95;font-weight:900;font-size:15px;font-family:'Cairo',sans-serif }
 .sk-mic.asr { border-color:#7c3aed;background:#ede9fe;color:#4c1d95 }
-/* V59: كروت الرئيسية أتنين في السطر - أضيق وأصغر عشان تبان كويس */
-.card{min-height:80px;padding:11px 5px;font-size:16px;line-height:1.3}
-.card span{display:block;font-size:10.5px;line-height:1.5;margin-top:3px;font-weight:800;opacity:.95}
-.grid{gap:9px}
-@media (max-width:360px){.card{font-size:14.5px;min-height:74px}.card span{font-size:10px}}
+/* V59/V60: كروت الرئيسية أتنين في السطر - أصغر وأخف */
+.card{min-height:70px;padding:9px 4px;font-size:15px;line-height:1.28;border-radius:12px}
+.card span{display:block;font-size:10px;line-height:1.45;margin-top:2px;font-weight:800;opacity:.95}
+.grid{gap:8px}
+@media (max-width:360px){.card{font-size:13.5px;min-height:64px;padding:8px 3px}.card span{font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -386,7 +386,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V59 - Ghazal - التطبيق مجاني - الرئيسية بكروت أتنين في السطر</div>
+<div class="sub">V60 - Ghazal - التطبيق مجاني - رئيسية أخف وكروت أصغر</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -403,7 +403,6 @@ body.gate-on #lockView{display:none!important}
 <div class="card c-course full" onclick="showCourse()">🌸 كورس Ghazal</div>
 <div class="card c-review" onclick="showReview()">🔁<br>مراجعة الأخطاء<span id="reviewCount"></span></div>
 </div>
-<div class="progress-strip" id="progressStrip"></div>
 <div class="bottom-bar" style="margin-top:10px"><button onclick="showSettings()">⚙️ الإعدادات وكلمة السر</button></div>
 </div>
 <div id="planView" style="display:none">
