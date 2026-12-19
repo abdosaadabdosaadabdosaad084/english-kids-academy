@@ -379,6 +379,9 @@ body.gate-on #lockView{display:none!important}
 .card span{display:block;font-size:10px;line-height:1.45;margin-top:2px;font-weight:800;opacity:.95}
 .grid{gap:8px}
 @media (max-width:360px){.card{font-size:13.5px;min-height:64px;padding:8px 3px}.card span{font-size:9.5px}}
+/* V62: زرار تحميل ملف APK على شاشة التثبيت */
+.wl-apk{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;background:#312e81;border:2px solid #facc15;color:#facc15;font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;text-decoration:none;box-sizing:border-box}
+.wl-apk:active{background:#3730a3}
 </style>
 </head>
 <body>
@@ -386,7 +389,7 @@ body.gate-on #lockView{display:none!important}
 <div id="homeView">
 <div class="install-bar"><button id="installBtn" class="install-btn" type="button" data-nosay style="display:none">📲 تثبيت التطبيق</button></div>
 <h1>تعليم اللغة الانجليزية</h1>
-<div class="sub">V61 - Ghazal - التطبيق مجاني - رئيسية أخف</div>
+<div class="sub">V62 - Ghazal - التطبيق مجاني - تحميل مباشر للـ APK</div>
 <div class="grid">
 <div class="card c-plan full" onclick="showPlan()">🗺️ خطتي<br><span id="planCardDay">مسار يوم بيوم - ٣٠ يوم</span></div>
 <div class="card c-srs full" onclick="showSrs()">🎯 مراجعة كلماتي<br><span id="srsCardNote">١٠ كلمات في اليوم - التكرار المتباعد</span></div>
@@ -571,6 +574,7 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 <div class="wl-name">Ghazal</div>
 <div class="wl-sub">تعليم اللغة الانجليزية - خطوة بخطوة</div>
 <button class="wl-install" data-nosay onclick="ghWelcomeInstall()">ثبّت التطبيق على جهازك</button>
+<a class="wl-apk" href="Ghazal.apk" download="Ghazal.apk" data-nosay>⬇️ نزّل ملف التطبيق (APK) - أندرويد</a>
 <div class="wl-note">التطبيق بيفتح من أيقونة على شاشتك زي أي تطبيق، ويشتغل من غير نت. لازم تثبّته الأول عشان تفتحه.</div>
 </div>
 </div>
