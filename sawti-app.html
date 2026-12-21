@@ -81,16 +81,20 @@
 
 <!-- تسجيل الصوت (أول مرة) -->
 <section id="setup" class="card hidden">
-  <h2>سجّل صوتك مرة واحدة</h2>
+  <h2>سجّل صوتك مرة واحدة بس</h2>
   <p class="muted" style="margin-top:0">
-    اقرأ أي كلام طبيعي لمدة ٢٠–٣٠ ثانية بصوتك العادي (مش لازم تقرا ببطء).
-    التسجيل بيتحفظ على موبايلك بس، وبيستخدم عشان يحاكي صوتك.
+    ٢٠ ثانية كفاية. اقرأ أي كلام طبيعي بصوتك العادي (مش لازم تقرا ببطء).
+    التسجيل بيتحفظ على موبايلك، وبعدها مش هتحتاج تسجله تاني خالص.
   </p>
   <div class="row">
-    <button class="primary" id="btnRec">🎤 ابدأ التسجيل</button>
+    <button class="primary" id="btnRec">🎤 ابدأ التسجيل (٢٠ ثانية)</button>
     <button id="btnUpload">📁 ارفع تسجيل موجود</button>
   </div>
   <input type="file" id="fileIn" accept="audio/*" class="hidden">
+  <div class="row" style="margin-top:8px">
+    <button class="ghost small" id="btnRestoreTop">♻️ عندي نسخة محفوظة من صوتي</button>
+  </div>
+  <input type="file" id="fileRestore" accept="audio/*" class="hidden">
   <div class="row hidden" id="btnPermRow">
     <button id="btnPerm" class="ghost">⚙️ افتح إعدادات الأذونات</button>
   </div>
@@ -106,17 +110,18 @@
 <!-- الكتابة -->
 <section id="main" class="card hidden">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-    <span class="pill">🎧 صوتك محفوظ</span>
+    <span class="pill" id="voicePill">🎧 صوتك محفوظ</span>
     <button class="ghost small" id="btnSettings">⚙️ إعدادات</button>
   </div>
 
   <textarea id="text" placeholder="اكتب أو الزق هنا الكلام… تقدر تكتب كذا جملة ورا بعض" dir="auto"></textarea>
   <div class="count"><span id="chars">0</span> حرف · <span id="sentences">0</span> جملة</div>
+  <div class="muted hidden" id="cacheHint" style="margin-top:6px;font-size:13.5px;line-height:1.5"></div>
 
   <div class="row">
     <button class="primary" id="btnSpeak">🔊 جهّز الصوت</button>
   </div>
-  <div class="muted" id="aiNotice" style="font-size:12px;line-height:1.5;margin:2px 2px 8px">بصوتك: التسجيل بيتبعت لسيرفر تجريبي عام على huggingface.co عشان يتولّد الصوت، ومش معروف بيتحفظ هناك قد إيه.</div>
+  <div class="muted" id="aiNotice" style="font-size:12px;line-height:1.5;margin:2px 2px 8px">أول نص جديد بياخد ١٠–٢٠ ثانية. أي نص جهزته قبل كده بيطلع على طول من غير انتظار. التسجيل بيتبعت لسيرفر تجريبي عام على huggingface.co وقت التوليد بس.</div>
   <div class="status" id="status"></div>
 
   <div id="resumeBar" class="row hidden" style="align-items:center;background:#132420;border:1px solid var(--line);border-radius:12px;padding:10px">
@@ -136,6 +141,11 @@
     <h2 style="margin:0">المكتبة <span class="muted" id="libCount" style="font-size:14px"></span></h2>
     <button class="ghost small" id="btnClearAll">🗑 مسح الكل</button>
   </div>
+  <div class="row" style="margin-top:8px;gap:8px">
+    <input id="libSearch" type="search" placeholder="دوّر على نص…" dir="auto"
+      style="flex:1;min-width:130px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-family:inherit;font-size:15px;outline:none">
+    <button class="small" id="btnPlayAll" style="flex:0 0 auto">▶ اسمع الكل</button>
+  </div>
   <div class="list" id="library"></div>
   <p class="muted hidden" id="libEmpty" style="margin:10px 0 0">لسه مفيش حاجة. أول ما تجهز صوت، هيظهر هنا وهيفضل محفوظ على موبايلك.</p>
 </section>
@@ -148,10 +158,15 @@
     <button id="btnChange">🔄 سجل صوت من جديد</button>
   </div>
   <div class="row">
+    <button id="btnBackup">⬇ احفظ نسخة من صوتي</button>
+    <button id="btnRestore">♻️ رجّع نسخة محفوظة</button>
+  </div>
+  <div class="row">
     <button class="ghost" id="btnDelete" style="color:var(--err)">🗑 حذف التسجيل</button>
   </div>
+  <div class="status" id="setStatus"></div>
   <p class="muted" style="margin-bottom:0">
-    نصيحة: التسجيل الأطول والهادي بيطلع صوت أقرب لصوتك. سجّل في مكان هادي من غير دوشة.
+    صوتك بيتسجل مرة واحدة بس. لو مسحت التطبيق أو غيّرت الموبايل، رجّع النسخة المحفوظة بدل ما تسجل من جديد. وسجّل في مكان هادي من غير دوشة.
   </p>
 </section>
 
@@ -162,6 +177,7 @@
 
 <p class="muted" style="font-size:12.5px;text-align:center;margin-top:18px">
   التسجيل والملفات محفوظة على موبايلك، وبيتبعت التسجيل للخدمة وقت التوليد بس.
+  <br>نسخة ٢ · ٢١ ديسمبر ٢٠٢٦
 </p>
 
 <script>
@@ -197,6 +213,36 @@ async function clipAll(){const d=await db();return new Promise((res,rej)=>{
 async function clipDel(id){const d=await db();return new Promise((res,rej)=>{
   const tx=d.transaction('clips','readwrite');tx.objectStore('clips').delete(id);
   tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}
+
+/* ================== كاش النصوص المتولدة ================== */
+/* نفس النص لو اتكتب بتشكيل مختلف أو بعلامات ترقيم زيادة يعتبر هو هو */
+function normText(t){
+  return String(t||'')
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[^\p{L}\p{N}\s]/gu,' ')
+    .replace(/\s+/g,' ').trim().toLowerCase();
+}
+let clipIndex=new Map();
+function arNum(x){ return String(x).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]); }
+let allClips=[];
+let curSampleHash='';
+function indexClips(clips){
+  clipIndex=new Map();
+  const sorted=(clips||[]).slice().sort((a,b)=>(a.at||0)-(b.at||0));
+  for(const c of sorted){ const k=normText(c.text); if(k) clipIndex.set(k,c); }
+}
+function cachedFor(s){ return clipIndex.get(normText(s))||null; }
+function cachedValid(s){
+  const c=cachedFor(s);
+  if(!c) return null;
+  if(!curSampleHash) return c;
+  return ((c.sampleHash||'')===curSampleHash) ? c : null;
+}
+async function refreshSampleHash(){
+  try{ curSampleHash=await getSampleHash(); }catch(e){ curSampleHash=''; }
+}
 
 /* ================== WAV ================== */
 function encodeWAV(samples, rate){
@@ -265,7 +311,7 @@ function startRecUI(){
   recTimer=setInterval(()=>{
     const s=Math.floor((Date.now()-recStart)/1000);
     document.getElementById('recTime').textContent=s;
-    if(s>=45) stopRecording();
+    if(s>=30) stopRecording();
   },250);
 }
 function stopRecUI(){
@@ -310,8 +356,10 @@ async function saveRecording(blob){
     await kvPut('sample',wav);
     try{ await kvDel('sample16k'); }catch(e){}
     uploadRefCache=null; window.__sh=null;
+    await refreshSampleHash();
     diag('اتحفظ ✓');
-    setStatus('setupStatus','تم ✓ اتسجل صوتك. جرب تكتب أي حاجة وتسمعها.','ok');
+    setStatus('setupStatus','تم ✓ صوتك اتحفظ مرة واحدة بس. اكتب أي كلام واسمعه بصوتك.','ok');
+    updateVoicePill();
     showPermButton(false);
     setTimeout(()=>{showMain();},900);
   }catch(err){
@@ -396,7 +444,7 @@ async function startRecording(){
       bridgeRecording=false; clearWatchdog(); stopRecUI();
       diag('__gzRecErr: '+code);
       if(code==='short') setStatus('setupStatus','التسجيل قصير أوي. سجل ٢٠ ثانية على الأقل.'+lastErrSuffix(),'err');
-      else if(code==='too-long') setStatus('setupStatus','التسجيل طويل أوي. خليه لحد ٤٥ ثانية.'+lastErrSuffix(),'err');
+      else if(code==='too-long') setStatus('setupStatus','التسجيل طويل أوي. ٢٠ ثانية كفاية.'+lastErrSuffix(),'err');
       else setStatus('setupStatus','حصلت مشكلة في التسجيل. جرب تاني.'+lastErrSuffix(),'err');
     };
     window.__gzRecPerm=function(state){
@@ -775,7 +823,7 @@ async function workerLoop(){
       const clip={id:job.id,text:job.text,blob:blob,dur:dur,at:Date.now(),engine:res.base,sampleHash:job.sampleHash||null};
       await clipPut(clip);
       job.status='done'; job.secs=Math.round((Date.now()-job.t0)/1000);
-      addClipToLibrary(clip);
+      await refreshLibrary();
       if(playingAll) jobReady(job.id, clip);
     }catch(e){
       console.warn(e);
@@ -868,23 +916,41 @@ function playClip(clip){
 
 /* ================== المكتبة ================== */
 async function refreshLibrary(){
-  const clips=await clipAll();
+  allClips=await clipAll();
+  indexClips(allClips);
+  renderLibrary();
+}
+function libFilter(){
+  const q=normText(document.getElementById('libSearch').value);
+  if(!q) return allClips;
+  return allClips.filter(c=>normText(c.text).indexOf(q)>-1);
+}
+function renderLibrary(){
   const lib=document.getElementById('library');
   lib.innerHTML='';
-  document.getElementById('libCount').textContent=clips.length?('('+clips.length+')'):'';
-  document.getElementById('libEmpty').classList.toggle('hidden', clips.length>0);
-  document.getElementById('libraryCard').classList.toggle('hidden', clips.length===0);
-  clips.forEach(c=>addClipToLibrary(c,true));
+  document.getElementById('libCount').textContent=allClips.length?('('+allClips.length+')'):'';
+  document.getElementById('libEmpty').classList.toggle('hidden', allClips.length>0);
+  document.getElementById('libraryCard').classList.toggle('hidden', allClips.length===0);
+  const list=libFilter();
+  if(!list.length){
+    if(allClips.length){
+      const p=document.createElement('p'); p.className='muted';
+      p.textContent='مفيش نص فيه «'+document.getElementById('libSearch').value+'»';
+      lib.appendChild(p);
+    }
+    updateCacheHint();
+    return;
+  }
+  list.forEach(c=>addClipToLibrary(c));
+  updateCacheHint();
 }
 function fmtDate(ts){
   const d=new Date(ts);
   const p=n=>String(n).padStart(2,'0');
   return p(d.getDate())+'/'+p(d.getMonth()+1)+' · '+p(d.getHours())+':'+p(d.getMinutes());
 }
-function addClipToLibrary(clip, bulk){
+function addClipToLibrary(clip){
   const lib=document.getElementById('library');
-  document.getElementById('libraryCard').classList.remove('hidden');
-  document.getElementById('libEmpty').classList.add('hidden');
   const el=document.createElement('div');
   el.className='clip'; el.dataset.id=clip.id;
   const t=document.createElement('div'); t.className='txt'; t.textContent=clip.text;
@@ -898,16 +964,22 @@ function addClipToLibrary(clip, bulk){
   const bShare=document.createElement('button'); bShare.className='small'; bShare.textContent='📤 مشاركة';
   bShare.onclick=()=>shareClip(clip);
   const bDel=document.createElement('button'); bDel.className='small ghost'; bDel.textContent='🗑';
-  bDel.onclick=async()=>{ await clipDel(clip.id); el.remove();
-    const n=document.querySelectorAll('.clip').length;
-    document.getElementById('libCount').textContent=n?('('+n+')'):'';
-    if(!n){ document.getElementById('libraryCard').classList.add('hidden'); document.getElementById('libEmpty').classList.remove('hidden'); }
+  bDel.onclick=async()=>{
+    await clipDel(clip.id);
+    allClips=allClips.filter(c=>c.id!==clip.id);
+    indexClips(allClips);
+    renderLibrary();
   };
   acts.appendChild(bPlay); acts.appendChild(bSave); acts.appendChild(bShare); acts.appendChild(bDel);
   el.appendChild(t); el.appendChild(m); el.appendChild(acts);
-  if(bulk) lib.appendChild(el); else lib.insertBefore(el, lib.firstChild);
-  const n=document.querySelectorAll('.clip').length;
-  document.getElementById('libCount').textContent='('+n+')';
+  lib.appendChild(el);
+}
+function playAllLibrary(){
+  const list=libFilter();
+  if(!list.length){ setStatus('status','المكتبة فاضية. جهّز صوت الأول.','err'); return; }
+  playingAll=true; playPlan=[]; playQueue=[]; playingNow=null;
+  list.slice().reverse().forEach(c=>enqueuePlay(c));
+  setStatus('status','بيشتغل '+arNum(list.length)+' مقطع ورا بعض','ok');
 }
 function downloadClip(clip){
   const url=URL.createObjectURL(clip.blob);
@@ -919,10 +991,10 @@ function downloadClip(clip){
 async function shareClip(clip){
   const file=new File([clip.blob],'sawti.wav',{type:'audio/wav'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file],title:'صوتي',text:clip.text}); }catch(e){}
-  }else{
-    setStatus('status','المشاركة مش متاحة هنا. استخدم «حفظ».','err');
+    try{ await navigator.share({files:[file],title:'صوتي',text:clip.text}); return; }catch(e){}
   }
+  downloadClip(clip);
+  setStatus('status','المشاركة مش متاحة هنا، نزّلت الملف — تقدر تبعته من ملفات الموبايل.','ok');
 }
 
 /* ================== واجهة ================== */
@@ -941,6 +1013,47 @@ function updateChars(){
   const t=$('text').value;
   $('chars').textContent=t.length;
   $('sentences').textContent=splitSentences(t).length;
+  scheduleCacheHint();
+}
+
+/* يقول قبل ما تدوس: قد إيه جمل جاهزة قبل كده وقد إيه جديدة */
+let hintT=null;
+function scheduleCacheHint(){ clearTimeout(hintT); hintT=setTimeout(updateCacheHint,200); }
+function updateCacheHint(){
+  const el=document.getElementById('cacheHint');
+  const btn=document.getElementById('btnSpeak');
+  if(!el) return;
+  const text=(document.getElementById('text').value||'').trim();
+  if(!text){
+    el.classList.add('hidden'); el.textContent='';
+    if(btn) btn.textContent='🔊 جهّز الصوت';
+    return;
+  }
+  const sents=splitSentences(text);
+  let hit=0; sents.forEach(s=>{ if(cachedValid(s)) hit++; });
+  const miss=sents.length-hit;
+  if(!sents.length){ el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  if(!miss){
+    el.innerHTML='<span style="color:var(--acc)">⚡ كل الجمل ('+arNum(hit)+') متولدة قبل كده — بتشتغل على طول</span>';
+    if(btn) btn.textContent='▶ اسمع على طول';
+  }else if(hit){
+    el.innerHTML='<span style="color:var(--acc)">⚡ '+arNum(hit)+' جملة جاهزة</span> · '+arNum(miss)+' جديدة (١٠–٢٠ ثانية للجملة)';
+    if(btn) btn.textContent='🔊 جهّز '+arNum(miss)+' جملة جديدة';
+  }else{
+    el.innerHTML=arNum(miss)+' جملة جديدة · أول مرة ١٠–٢٠ ثانية للجملة';
+    if(btn) btn.textContent='🔊 جهّز الصوت';
+  }
+}
+async function updateVoicePill(){
+  const p=document.getElementById('voicePill');
+  if(!p) return;
+  try{
+    const s=await kvGet('sample');
+    if(!s){ p.textContent='🎧 مفيش تسجيل'; return; }
+    const d=await audioDuration(s);
+    p.textContent='🎧 صوتك محفوظ'+(d?(' · '+arNum(Math.round(d))+' ث'):'');
+  }catch(e){}
 }
 
 async function startBatch(){
@@ -950,13 +1063,12 @@ async function startBatch(){
   try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
   const sentences=splitSentences(text);
   const sampleHash=await getSampleHash();
-  let existing=[];
-  try{ existing=await clipAll(); }catch(e){}
+  curSampleHash=sampleHash;
   let cachedCount=0, todoCount=0;
   playingAll=true; playQueue=[]; playingNow=null; playPlan=[];
   const start=jobs.filter(j=>j.status==='queued'||j.status==='working').length;
   sentences.forEach(function(s,i){
-    const hit=existing.find(function(c){ return c.text===s && (c.sampleHash||'')===sampleHash; });
+    const hit=cachedValid(s);
     if(hit){ cachedCount++; playPlan.push({clip:hit}); return; }
     const id=newId();
     todoCount++;
@@ -965,12 +1077,11 @@ async function startBatch(){
   });
   drainPlay();
   if(cachedCount && !todoCount){
-    setStatus('status','تم ✓ كانت متولدة قبل كده ('+cachedCount+')','ok');
-    hideResumeBar(); renderQueue(); return;
+    setStatus('status','⚡ الجمل كلها متولدة قبل كده — بتشتغل على طول','ok');
+    hideResumeBar(); renderQueue(); updateCacheHint(); return;
   }
   hideResumeBar();
   renderQueue(); updateStatusLine();
-  $('text').value=''; updateChars();
   processQueue();
 }
 
@@ -1008,6 +1119,27 @@ $('btnUpload').onclick=()=>{
   try{ $('fileIn').click(); }catch(e){ diag('فتح الملفات فشل: '+String((e&&e.message)||e)); }
 };
 $('text').addEventListener('input',updateChars);
+$('libSearch').addEventListener('input',()=>renderLibrary());
+$('btnPlayAll').onclick=playAllLibrary;
+$('btnBackup').onclick=async()=>{
+  const s=await kvGet('sample');
+  if(!s){ setStatus('setStatus','مفيش تسجيل محفوظ. سجل صوتك الأول.','err'); return; }
+  const url=URL.createObjectURL(s);
+  const a=document.createElement('a'); a.href=url; a.download='sawti-voice.wav';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),20000);
+  setStatus('setStatus','نزّل الملف «sawti-voice.wav» واحتفظ بيه. لو غيّرت الموبايل رجّعه من «رجّع نسخة محفوظة».','ok');
+};
+function pickRestore(){ $('fileRestore').click(); }
+$('btnRestore').onclick=pickRestore;
+$('btnRestoreTop').onclick=pickRestore;
+$('fileRestore').onchange=async e=>{
+  const f=(e.target.files && e.target.files[0]) || null;
+  try{ e.target.value=''; }catch(err){}
+  if(!f){ setStatus('setupStatus','مفيش ملف وصل. جرب تختار الملف تاني.','err'); return; }
+  showSetup();
+  await saveRecording(f);
+};
 $('btnSpeak').onclick=startBatch;
 $('btnResume').onclick=()=>{
   if(!jobs.some(j=>j.status==='paused')){ hideResumeBar(); return; }
@@ -1044,8 +1176,7 @@ $('btnClearAll').onclick=async()=>{
   const clips=await clipAll();
   for(const c of clips) await clipDel(c.id);
   await refreshLibrary();
-  try{ warmup(); }catch(e){}
-  setInterval(function(){ try{ warmup(); }catch(e){} }, 300000);
+  updateCacheHint();
 };
 
 function showResumeBar(n){
@@ -1064,7 +1195,11 @@ function hideResumeBar(){ const b=document.getElementById('resumeBar'); if(b) b.
     const s=await kvGet('sample');
     if(s) showMain(); else showSetup();
   }catch(e){ showSetup(); }
+  await refreshSampleHash();
+  updateVoicePill();
   await refreshLibrary();
+  updateCacheHint();
+  setTimeout(function(){ try{ warmup(); }catch(e){} }, 2500);
   try{
     const pending=await kvGet('pendingJobs');
     if(pending && pending.length){
