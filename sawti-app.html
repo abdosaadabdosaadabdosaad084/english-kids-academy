@@ -238,7 +238,9 @@ function cachedValid(s){
   const c=cachedFor(s);
   if(!c) return null;
   if(!curSampleHash) return c;
-  return ((c.sampleHash||'')===curSampleHash) ? c : null;
+  /* مقاطع اتولدت قبل ما نخزن بصمة التسجيل: بنعتبرها من نفس التسجيل */
+  if(!c.sampleHash) return c;
+  return (c.sampleHash===curSampleHash) ? c : null;
 }
 async function refreshSampleHash(){
   try{ curSampleHash=await getSampleHash(); }catch(e){ curSampleHash=''; }
@@ -350,12 +352,21 @@ async function saveRecording(blob){
   setStatus('setupStatus','بجهز التسجيل…');
   try{
     diag('بحوّل الصوت…');
+    const prevHash=curSampleHash;
     const wav=await toWav24k(blob);
     diag('بعد التحويل: '+Math.round(wav.size/1024)+' ك.ب');
     if(wav.size<20000) throw new Error('short');
     await kvPut('sample',wav);
     try{ await kvDel('sample16k'); }catch(e){}
     uploadRefCache=null; window.__sh=null;
+    /* لو ده تسجيل جديد: نختم المقاطع القديمة اللي من غير بصمة ببصمة التسجيل القديم
+       عشان ما تتشغلش بصوت قديم */
+    if(prevHash){
+      try{
+        const olds=await clipAll();
+        for(const c of olds){ if(!c.sampleHash){ c.sampleHash=prevHash; await clipPut(c); } }
+      }catch(e){}
+    }
     await refreshSampleHash();
     diag('اتحفظ ✓');
     setStatus('setupStatus','تم ✓ صوتك اتحفظ مرة واحدة بس. اكتب أي كلام واسمعه بصوتك.','ok');
