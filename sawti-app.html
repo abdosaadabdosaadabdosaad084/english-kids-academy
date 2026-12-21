@@ -221,7 +221,7 @@ function normText(t){
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
     .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
     .replace(/ؤ/g,'و').replace(/ئ/g,'ي')
-    .replace(/[^\p{L}\p{N}\s]/gu,' ')
+    .replace(/[^\w\s\u0621-\u064A\u0660-\u0669\u066E-\u06D3\u06FA-\u06FF]/g,' ')
     .replace(/\s+/g,' ').trim().toLowerCase();
 }
 let clipIndex=new Map();
@@ -1052,7 +1052,7 @@ async function updateVoicePill(){
     const s=await kvGet('sample');
     if(!s){ p.textContent='🎧 مفيش تسجيل'; return; }
     const d=await audioDuration(s);
-    p.textContent='🎧 صوتك محفوظ'+(d?(' · '+arNum(Math.round(d))+' ث'):'');
+    p.textContent='🎧 صوتك محفوظ'+(d>=1?(' · '+arNum(Math.round(d))+' ث'):'');
   }catch(e){}
 }
 
