@@ -324,6 +324,11 @@ body.plan-bar-on .app{padding-bottom:120px}
 .vid-info b{display:block;font-size:17px;color:#fff;line-height:1.4}
 .vid-sub{font-size:12px;color:#a5f3fc;font-weight:800;margin-top:4px}
 .vid-en{font-size:15px;color:#facc15;font-weight:900;margin-top:3px;direction:ltr;text-align:right}
+.vid-dl{flex:0 0 auto;width:48px;height:48px;border-radius:12px;border:2px solid #22d3ee;background:#0f0e2e;color:#22d3ee;font-size:19px;font-weight:900;font-family:'Cairo',sans-serif;cursor:pointer;line-height:1;padding:0}
+.vid-dl.on{background:#22c55e;border-color:#22c55e;color:#fff}
+.vid-dl:disabled{opacity:.65}
+.vid-dlbadge{position:absolute;left:3px;bottom:3px;background:#22c55e;color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:6px}
+.vid-dlmsg{background:#0b3b2e;border:2px solid #22c55e;color:#bbf7d0;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12.5px;margin:8px 0;text-align:center}
 .vid-play{flex:0 0 auto;background:#22c55e;color:#fff;border:none;border-radius:12px;padding:12px 14px;font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;cursor:pointer}
 .vid-grp{font-size:13px;font-weight:900;color:#facc15;margin:14px 4px 8px;text-align:right}
 .vid-item.soon{border-color:#facc15;border-style:dashed;background:#161333}
@@ -497,7 +502,7 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🎬 فيديوهات</span><button onclick="showHome()">🏠</button></div>
 <div class="vid-note">فيديوهات التطبيق: فيديو الحروف الإنجليزية، ودروس خطتي السبعة (فيديو لكل يوم من أول ٧ أيام)، وريلز صفحتي. بنزوّد فيديوهات جديدة هنا على طول. دوس ▶️ والفيديو يشتغل جوه التطبيق.</div>
 <div id="vidSoonMsg" class="vid-soon-msg" style="display:none">فيديو الحروف الإنجليزية لسه بيتعمل - هنزّله هنا أول ما يخلص إن شاء الله 🎬</div>
-<div id="vidOffline" class="vid-off" style="display:none">مفيش نت دلوقتي - الفيديوهات مش متخزنة على الجهاز، فمحتاجة اتصال بالإنترنت عشان تشتغل. شغّل النت وجرب تاني.</div>
+<div id="vidOffline" class="vid-off" style="display:none">مفيش نت دلوقتي. الفيديوهات اللي نزّلتها بتشتغل عادي من غير نت — اللي مش متحمّل محتاج نت. نزّل أي فيديو من زرار ⤓ وانت عندك نت.</div>
 <div id="videoList" data-nosay></div>
 <div class="bottom-bar"><button onclick="showHome()">‹ رجوع</button><button onclick="showHome()">🏠 الرئيسية</button></div>
 </div>
@@ -2716,6 +2721,7 @@ badge();
 'use strict';
 var VDIR='videos/';
 var VIDEOS=[
+  {n:12,grp:'new',grpTitle:'🎬 جديد',slug:'verbs-21',title:'أهم ٣ أفعال في الإنجليزي — ٢١ شكل',dur:'١:٢٤',sub:'be · do · have مع الضمائر السبعة'},
   {n:11,grp:'new',grpTitle:'🎬 جديد',slug:'reel-huruf-murakkaba',title:'طريقة نطق الحروف المركبة',dur:'٠:٥٢',sub:'خريطة الحروف المركبة - اقرا معايا صف صف'},
   {n:10,grp:'new',grpTitle:'🎬 جديد',slug:'reel-alphabet-abc',title:'الحروف الإنجليزية — ٢٦ حرف وكلمة',dur:'١:١٩',sub:'من أول حرف لآخر حرف - ٢٦ حرف وكلمة'},
   {n:1,grp:'day',grpTitle:'📚 فيديوهات الدروس السبعة',slug:'day1-school',title:'المدرسة',dur:'٠:٢٣'},
@@ -2752,9 +2758,11 @@ function renderVideoList(){
       return;
     }
     var sub=v.sub||('يوم '+arNum(v.n)+' في خطتي');
+    var dl=vcIsDownloaded(v.slug);
     h+='<div class="vid-item" data-v="'+v.n+'">'
-      +'<div class="vid-thumb"><img src="'+VDIR+v.slug+'.jpg" alt="" loading="lazy" onerror="this.parentNode.className=\'vid-thumb vid-noimg\'"><span class="vid-dur">'+v.dur+'</span></div>'
+      +'<div class="vid-thumb"><img src="'+VDIR+v.slug+'.jpg" alt="" loading="lazy" onerror="this.parentNode.className=\'vid-thumb vid-noimg\'"><span class="vid-dur">'+v.dur+'</span>'+(dl?'<span class="vid-dlbadge">✓ متحمّل</span>':'')+'</div>'
       +'<div class="vid-info"><b>'+escV(v.title)+'</b>'+(v.titleEn?'<div class="vid-en" dir="ltr">'+escV(v.titleEn)+'</div>':'')+'<div class="vid-sub">'+escV(sub)+'</div></div>'
+      +'<button type="button" class="vid-dl'+(dl?' on':'')+'" data-slug="'+escV(v.slug)+'" data-nosay onclick="ghVideoDownload('+v.n+')" title="'+(dl?'متحمّل - دوس تمسحه':'نزّله على جهازك')+'">'+(dl?'✓':'⤓')+'</button>'
       +'<button type="button" class="vid-play" data-nosay onclick="ghVideoOpen('+v.n+')">▶️ شغّل</button>'
       +'</div>';
   });
@@ -2772,32 +2780,26 @@ function vpMsg(text,retry){
   m.style.display='block';
   m.innerHTML='<div>'+escV(text)+'</div>'+(retry?'<button type="button" class="vp-retry" data-nosay onclick="ghVideoRetry()">🔄 جرّب تاني</button>':'');
 }
+function vpSetSrc(vid,src){
+  if(vid.getAttribute('src')!==src){
+    try{vid.pause();}catch(e){}
+    vid.setAttribute('src',src);
+    try{vid.load();}catch(e){}
+  }
+}
+function vpRevoke(){try{if(vpBlobUrl){URL.revokeObjectURL(vpBlobUrl);}}catch(e){}vpBlobUrl=null;}
 function ghVideoOpen(n){
   var v=vidByN(n);if(!v)return;
   var box=document.getElementById('videoPlayer'),vid=document.getElementById('vpVideo');
   if(!box||!vid)return;
   CURV=n;
   var t=document.getElementById('vpTitle');if(t)t.textContent='🎬 '+v.title+' - '+v.dur;
-  var src=VDIR+v.slug+'.mp4';
   vid.poster=VDIR+v.slug+'.jpg';
-  if(vid.getAttribute('src')!==src){
-    try{vid.pause();}catch(e){}
-    vid.setAttribute('src',src);
-    try{vid.load();}catch(e){}
-  }
   box.style.display='flex';
   document.body.classList.add('vp-on');
   try{if(window.ghPlanMarkVideo)window.ghPlanMarkVideo(n);}catch(e){}
-  if(isOffline()){
-    vpMsg('مفيش نت دلوقتي - الفيديوهات مش متخزنة على الجهاز، فمحتاجة اتصال بالإنترنت. شغّل النت ودوس «جرّب تاني».',true);
-    return;
-  }
   vpMsg('');
-  var p=null;
-  try{p=vid.play();}catch(e){}
-  if(p&&p.catch)p.catch(function(){
-    vpMsg('المتصفح مش سامح بالتشغيل التلقائي - دوس على زرار التشغيل في الفيديو.',false);
-  });
+  vcPlay(v,vid);
 }
 window.ghVideoOpen=ghVideoOpen;
 window.ghVideoClose=function(){
@@ -2849,15 +2851,104 @@ var vidEl=document.getElementById('vpVideo');
 if(vidEl){
   vidEl.addEventListener('error',function(){
     if(!CURV)return;
-    vpMsg(isOffline()
-      ? 'مفيش نت - الفيديو مش راضي يتحمّل. شغّل النت ودوس «جرّب تاني».'
-      : 'الفيديو مش راضي يتحمّل من السيرفر. اتأكد إن النت شغال ودوس «جرّب تاني».',true);
+    var cv=vidByN(CURV);
+    if(isOffline()){
+      vpMsg((cv&&!vcIsDownloaded(cv.slug))
+        ? 'مفيش نت والفيديو ده مش متحمّل على جهازك. نزّله وانت عندك نت عشان يشتغل من غير نت.'
+        : 'مفيش نت - الفيديو مش راضي يفتح. شغّل النت ودوس «جرّب تاني».',true);
+      return;
+    }
+    vpMsg('الفيديو مش راضي يتحمّل من السيرفر. اتأكد إن النت شغال ودوس «جرّب تاني».',true);
   });
   vidEl.addEventListener('loadeddata',function(){vpMsg('');});
   vidEl.addEventListener('playing',function(){vpMsg('');});
 }
 window.addEventListener('online',vidOfflineNote);
 window.addEventListener('offline',function(){vidOfflineNote();});
+/* ===== v56: تنزيل الفيديو على الجهاز والتشغيل من غير نت ===== */
+var VCACHE='ghazal-videos-v1',vpBlobUrl=null;
+var vcAvail=(function(){try{return typeof caches!=='undefined'&&!!caches.open;}catch(e){return false;}})();
+function vcUrl(rel){try{return new URL(rel,location.href).href;}catch(e){return rel;}}
+function vcState(){try{return JSON.parse(localStorage.getItem('ghv_dl')||'{}')||{};}catch(e){return {};}}
+function vcSave(o){try{localStorage.setItem('ghv_dl',JSON.stringify(o));}catch(e){}}
+function vcIsDownloaded(slug){var s=vcState();return !!s[slug];}
+function vcPlay(v,vid){
+  var rel=VDIR+v.slug+'.mp4',url=vcUrl(rel);
+  function go(src,cached){
+    vpSetSrc(vid,src);
+    if(isOffline()&&!cached){
+      vpMsg('مفيش نت والفيديو ده مش متحمّل على جهازك. نزّله وانت عندك نت عشان يشتغل من غير نت.',true);
+      return;
+    }
+    vpMsg('');
+    var p=null;try{p=vid.play();}catch(e){}
+    if(p&&p.catch)p.catch(function(){vpMsg('المتصفح مش سامح بالتشغيل التلقائي - دوس على زرار التشغيل في الفيديو.',false);});
+  }
+  if(!vcAvail){vpRevoke();go(rel,false);return;}
+  caches.open(VCACHE).then(function(c){return c.match(url);}).then(function(res){
+    if(!res){vpRevoke();go(rel,false);return;}
+    return res.blob().then(function(bl){
+      vpRevoke();
+      vpBlobUrl=URL.createObjectURL(bl);
+      go(vpBlobUrl,true);
+    });
+  }).catch(function(){vpRevoke();go(rel,false);});
+}
+function vcMsg(text){
+  var el=document.getElementById('vidDlMsg');if(!el)return;
+  if(!text){el.style.display='none';el.textContent='';return;}
+  el.style.display='block';el.textContent=text;
+}
+function vcRenderKeep(){var y=0;try{y=window.scrollY||0;}catch(e){}renderVideoList();try{window.scrollTo(0,y);}catch(e){}}
+function ghVideoDownload(n){
+  var v=vidByN(n);if(!v)return;
+  var st=vcState();
+  if(st[v.slug]){
+    if(window.confirm('الفيديو ده متحمّل على جهازك. تحب تمسحه وتفضّي مساحة؟')){
+      caches.open(VCACHE).then(function(c){return c.delete(vcUrl(VDIR+v.slug+'.mp4'));}).then(function(){
+        var s2=vcState();delete s2[v.slug];vcSave(s2);vcRenderKeep();
+        vcMsg('اتمسح من على الجهاز.');
+        setTimeout(function(){vcMsg('');},2500);
+      }).catch(function(){vcMsg('مش قادرين نمسح الملف دلوقتي. جرّب تاني.');});
+    }
+    return;
+  }
+  if(!vcAvail){vcMsg('المتصفح ده مش بيسمح بتخزين الفيديوهات على الجهاز.');return;}
+  if(isOffline()){vcMsg('محتاج نت عشان تنزّل الفيديو.');return;}
+  var url=vcUrl(VDIR+v.slug+'.mp4');
+  var btn=document.querySelector('.vid-dl[data-slug="'+v.slug+'"]');
+  if(btn){btn.disabled=true;btn.textContent='…';}
+  vcMsg('بننزّل «'+v.title+'»…');
+  fetch(url,{cache:'no-store'}).then(function(res){
+    if(!res.ok)throw new Error('http '+res.status);
+    var total=+(res.headers.get('content-length')||0);
+    if(!res.body||!res.body.getReader)return res.blob().then(function(b){return {blob:b,size:b.size};});
+    var reader=res.body.getReader(),chunks=[],got=0;
+    return (function pump(){
+      return reader.read().then(function(r){
+        if(r.done)return {blob:new Blob(chunks,{type:'video/mp4'}),size:got};
+        chunks.push(r.value);got+=r.value.length;
+        if(btn&&total)btn.textContent=Math.max(1,Math.round(got*100/total))+'%';
+        vcMsg('بننزّل «'+v.title+'»… '+(total?Math.round(got*100/total)+'%':Math.round(got/1048576)+' ميجا'));
+        return pump();
+      });
+    })();
+  }).then(function(out){
+    return caches.open(VCACHE).then(function(c){
+      return c.put(url,new Response(out.blob,{headers:{'Content-Type':'video/mp4','Content-Length':String(out.size)}}));
+    }).then(function(){return out.size;});
+  }).then(function(size){
+    var s2=vcState();s2[v.slug]={ts:Date.now(),size:size};vcSave(s2);
+    vcRenderKeep();
+    vcMsg('تمام - «'+v.title+'» بقى على جهازك ويشتغل من غير نت.');
+    setTimeout(function(){vcMsg('');},4000);
+  }).catch(function(e){
+    if(btn){btn.disabled=false;btn.textContent='⤓';}
+    vcMsg('التنزيل مش كمل. اتأكد إن النت شغال ومساحة الجهاز كفاية وجرّب تاني.');
+  });
+}
+window.ghVideoDownload=ghVideoDownload;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
 try{window.ghVideos={list:VIDEOS,open:ghVideoOpen,render:renderVideoList};}catch(e){}
 })();
 </script>
