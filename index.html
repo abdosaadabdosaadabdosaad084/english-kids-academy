@@ -344,6 +344,16 @@ body.plan-bar-on .app{padding-bottom:120px}
 .vp-frame video{display:block;margin:0 auto;width:100%;max-width:calc((94vh - 140px) * 9 / 16);aspect-ratio:9/16;height:auto;max-height:calc(94vh - 140px);object-fit:contain;background:#0f0e2e}
 .vp-msg{display:none;margin-top:8px;background:#7f1d1d;color:#fee2e2;border:2px solid #ef4444;border-radius:12px;padding:10px;font-weight:900;font-size:13px;line-height:1.8;text-align:center}
 .vp-retry{display:block;width:100%;margin-top:8px;background:#22c55e;color:#fff;border:none;border-radius:10px;padding:11px;font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;cursor:pointer}
+/* ===== v79: صفحة الفيديو شاشة كاملة ===== */
+#videoPlayer{padding:0;background:#000;align-items:stretch;justify-content:stretch}
+#videoPlayer .vp-box{width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:#000;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#videoPlayer .vp-frame{width:100%;height:100%;background:#000;border-radius:0;display:flex;align-items:center;justify-content:center}
+#videoPlayer .vp-frame video{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;object-fit:contain;background:#000}
+#videoPlayer .vp-head{position:absolute;top:0;left:0;right:0;z-index:3;margin:0;padding:calc(8px + env(safe-area-inset-top)) 10px 10px;background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,0));font-size:13px;gap:6px}
+#videoPlayer .vp-head .vp-back{min-height:0;min-width:0;padding:7px 14px;font-size:13px;border-radius:999px;background:rgba(34,197,94,.94);color:#04240f}
+#videoPlayer .vp-head #vpTitle{flex:1;text-align:center;font-size:12px;font-weight:800;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+#videoPlayer .vp-head .vp-x{min-height:0;min-width:0;width:30px;height:30px;padding:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;border:2px solid rgba(255,255,255,.62);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+#videoPlayer .vp-msg{position:absolute;bottom:calc(66px + env(safe-area-inset-bottom));left:12px;right:12px;margin:0;z-index:3}
 body.vp-on{overflow:hidden}
 /* ===== v37: شاشة الترحيب ===== */
 #welcomeView{position:fixed;inset:0;z-index:10000;background:#0f0e2e;display:none;align-items:center;justify-content:center;padding:18px}
@@ -2702,7 +2712,7 @@ badge();
 </script>
 <div id="videoPlayer" data-nosay>
 <div class="vp-box">
-<div class="vp-head"><button type="button" class="vp-back" data-nosay onclick="ghVideoBack()">‹ رجوع</button><span id="vpTitle">🎬</span><button type="button" data-nosay onclick="ghVideoBack()">✕ اقفل</button></div>
+<div class="vp-head"><button type="button" class="vp-back" data-nosay onclick="ghVideoBack()">‹ رجوع</button><span id="vpTitle">🎬</span><button type="button" class="vp-x" data-nosay aria-label="اقفل" onclick="ghVideoBack()">✕</button></div>
 <div class="vp-frame"><video id="vpVideo" controls playsinline preload="none" poster="" width="406" height="720"></video></div>
 <div id="vpMsg" class="vp-msg"></div>
 </div>
@@ -2721,6 +2731,7 @@ badge();
 'use strict';
 var VDIR='videos/';
 var VIDEOS=[
+  {n:13,grp:'new',grpTitle:'🎬 جديد',slug:'are-do',title:'Are you ولا Do you؟ — الفرق في كلمة واحدة',dur:'١:٠١',sub:'are you + صفة/اسم/ing · do you + فعل مجرد'},
   {n:12,grp:'new',grpTitle:'🎬 جديد',slug:'verbs-21',title:'أهم ٣ أفعال في الإنجليزي — ٢١ شكل',dur:'١:٢٤',sub:'be · do · have مع الضمائر السبعة'},
   {n:11,grp:'new',grpTitle:'🎬 جديد',slug:'reel-huruf-murakkaba',title:'طريقة نطق الحروف المركبة',dur:'٠:٥٢',sub:'خريطة الحروف المركبة - اقرا معايا صف صف'},
   {n:10,grp:'new',grpTitle:'🎬 جديد',slug:'reel-alphabet-abc',title:'الحروف الإنجليزية — ٢٦ حرف وكلمة',dur:'١:١٩',sub:'من أول حرف لآخر حرف - ٢٦ حرف وكلمة'},
