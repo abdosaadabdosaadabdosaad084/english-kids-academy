@@ -349,6 +349,10 @@ body.plan-bar-on .app{padding-bottom:120px}
 #videoPlayer .vp-box{width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:#000;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #videoPlayer .vp-frame{width:100%;height:100%;background:#000;border-radius:0;display:flex;align-items:center;justify-content:center}
 #videoPlayer .vp-frame video{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;object-fit:contain;background:#000}
+#videoPlayer .vp-frame iframe.vp-yt{display:none;width:100%;height:100%;border:0;background:#000}
+.vid-thumb.yt-th img{object-fit:cover}
+#videoPlayer .vp-yta{display:none;position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.62);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;font-family:'Cairo',sans-serif;font-weight:900;font-size:12px;text-decoration:none;white-space:nowrap}
+#videoPlayer .vp-yta.show{display:block}
 #videoPlayer .vp-head{position:absolute;top:0;left:0;right:0;z-index:3;margin:0;padding:calc(8px + env(safe-area-inset-top)) 10px 10px;background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,0));font-size:13px;gap:6px}
 #videoPlayer .vp-head .vp-back{min-height:0;min-width:0;padding:7px 14px;font-size:13px;border-radius:999px;background:rgba(34,197,94,.94);color:#04240f}
 #videoPlayer .vp-head #vpTitle{flex:1;text-align:center;font-size:12px;font-weight:800;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
@@ -511,7 +515,7 @@ derivative work: Dana bo — CC BY-SA 3.0</div><div>Flower — Ianaré Sévi —
 </div>
 <div id="videosView" style="display:none">
 <div class="topbar"><button onclick="showHome()">‹ رجوع</button><span style="font-weight:900">🎬 فيديوهات</span><button onclick="showHome()">🏠</button></div>
-<div class="vid-note">فيديوهات التطبيق: فيديو الحروف الإنجليزية، ودروس خطتي السبعة (فيديو لكل يوم من أول ٧ أيام)، وريلز صفحتي. بنزوّد فيديوهات جديدة هنا على طول. دوس ▶️ والفيديو يشتغل جوه التطبيق.</div>
+<div class="vid-note">فيديوهات التطبيق: فيديو الحروف الإنجليزية، ودروس خطتي السبعة (فيديو لكل يوم من أول ٧ أيام)، وريلز صفحتي، وفيديوهات قناتي على يوتيوب. بنزوّد فيديوهات جديدة هنا على طول. دوس ▶️ والفيديو يشتغل جوه التطبيق.</div>
 <div id="vidSoonMsg" class="vid-soon-msg" style="display:none">فيديو الحروف الإنجليزية لسه بيتعمل - هنزّله هنا أول ما يخلص إن شاء الله 🎬</div>
 <div id="vidOffline" class="vid-off" style="display:none">مفيش نت دلوقتي. الفيديوهات اللي نزّلتها بتشتغل عادي من غير نت — اللي مش متحمّل محتاج نت. نزّل أي فيديو من زرار ⤓ وانت عندك نت.</div>
 <div id="videoList" data-nosay></div>
@@ -2732,6 +2736,7 @@ badge();
 <div class="vp-box">
 <div class="vp-head"><button type="button" class="vp-back" data-nosay onclick="ghVideoBack()">‹ رجوع</button><span id="vpTitle">🎬</span><button type="button" class="vp-x" data-nosay aria-label="اقفل" onclick="ghVideoBack()">✕</button></div>
 <div class="vp-frame"><video id="vpVideo" controls playsinline preload="none" poster="" width="406" height="720"></video></div>
+<a id="vpYtOpen" class="vp-yta" href="#" target="_blank" rel="noopener" data-nosay>▶ فتح على يوتيوب</a>
 <div id="vpMsg" class="vp-msg"></div>
 </div>
 </div>
@@ -2764,6 +2769,71 @@ var VIDEOS=[
   {n:9,slug:'reel-emtahen-cat-sun-fish',title:'امتحن طفلك',titleEn:'Cat / Sun / Fish',dur:'٠:٢١',sub:'ريل من صفحة فيسبوك'}
 ];
 var CURV=null;
+/* ===== v80: فيديوهات قناة اليوتيوب ===== */
+var YTV=[],YTCUR=null,YTLOADED=false;
+var YTPL='UUy2hvqO5otHHUg7UeINpntw';
+var YTCH='https://www.youtube.com/@At3alamEnglish';
+function ytThumb(id,q){return 'https://i.ytimg.com/vi/'+id+'/'+(q||'oar2')+'.jpg';}
+function ytThumbChain(el){
+  var id=el.getAttribute('data-id')||'';
+  var step=parseInt(el.getAttribute('data-step')||'0',10)+1;
+  var qs=['oar2','maxresdefault','hqdefault'];
+  if(step<qs.length){el.setAttribute('data-step',step);el.src=ytThumb(id,qs[step]);}
+  else{el.onerror=null;}
+}
+window.ytThumbChain=ytThumbChain;
+function ytById(id){for(var i=0;i<YTV.length;i++){if(YTV[i].id===id)return YTV[i];}return null;}
+function ytLoad(){
+  if(YTLOADED)return;
+  YTLOADED=true;
+  try{
+    fetch('videos/channel.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(d&&d.videos&&d.videos.length){YTV=d.videos;renderVideoList();}
+      else{YTLOADED=false;}
+    }).catch(function(){YTLOADED=false;});
+  }catch(e){YTLOADED=false;}
+}
+function ytFrameReset(){
+  var fr=document.getElementById('vpYt');
+  if(fr){try{fr.src='about:blank';}catch(e){}fr.style.display='none';}
+}
+function ytFrameSrc(id){
+  var b='https://www.youtube-nocookie.com/embed/';
+  var q='autoplay=1&playsinline=1&rel=0&modestbranding=1&hl=ar';
+  return (id==='pl')?(b+'videoseries?list='+YTPL+'&'+q):(b+encodeURIComponent(id)+'?'+q);
+}
+window.ghYtOpen=function(id){
+  var box=document.getElementById('videoPlayer'),vid=document.getElementById('vpVideo');
+  if(!box||!vid)return;
+  var y=(id==='pl')?null:ytById(id);
+  if(id!=='pl'&&!y)return;
+  CURV=null;YTCUR=id;
+  var t=document.getElementById('vpTitle');
+  if(t)t.textContent=(id==='pl')?'📺 قناتي على يوتيوب':('🎬 '+y.title);
+  var fr=document.getElementById('vpYt');
+  if(!fr){
+    fr=document.createElement('iframe');
+    fr.id='vpYt';fr.className='vp-yt';
+    fr.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    fr.setAttribute('allowfullscreen','true');
+    fr.setAttribute('frameborder','0');
+    fr.setAttribute('title','YouTube');
+    fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+    vid.parentNode.appendChild(fr);
+  }
+  try{vid.pause();}catch(e){}
+  vid.style.display='none';
+  fr.style.display='block';
+  fr.src=ytFrameSrc(id);
+  var yl=document.getElementById('vpYtOpen');
+  if(yl){
+    yl.href=(id==='pl')?YTCH:('https://www.youtube.com/watch?v='+encodeURIComponent(id));
+    yl.className='vp-yta show';
+  }
+  box.style.display='flex';
+  document.body.classList.add('vp-on');
+  vpMsg(isOffline()?'محتاج نت عشان فيديو اليوتيوب يشتغل — شغّل النت ودوس «جرّب تاني».':'' ,isOffline());
+};
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.charAt(+d);});}
 function escV(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function vidByN(n){for(var i=0;i<VIDEOS.length;i++){if(VIDEOS[i].n===n)return VIDEOS[i];}return null;}
@@ -2776,6 +2846,21 @@ function vidOfflineNote(){
 function renderVideoList(){
   var box=document.getElementById('videoList');if(!box)return;
   var h='',last='';
+  if(YTV.length){
+    h+='<div class="vid-grp">📺 فيديوهات قناتي على يوتيوب</div>';
+    YTV.forEach(function(y){
+      h+='<div class="vid-item yt" data-yt="'+escV(y.id)+'">'
+        +'<div class="vid-thumb yt-th"><img src="'+ytThumb(y.id)+'" data-id="'+escV(y.id)+'" data-step="0" alt="" loading="lazy" onerror="ytThumbChain(this)"><span class="vid-dur">'+escV(y.dur||'')+'</span></div>'
+        +'<div class="vid-info"><b>'+escV(y.title)+'</b>'+(y.titleEn?'<div class="vid-en" dir="ltr">'+escV(y.titleEn)+'</div>':'')+'<div class="vid-sub">'+escV(y.sub||'من قناة اليوتيوب')+'</div></div>'
+        +'<button type="button" class="vid-play" data-nosay data-yt="'+escV(y.id)+'" onclick="ghYtOpen(this.dataset.yt)">▶️ شغّل</button>'
+        +'</div>';
+    });
+    h+='<div class="vid-item yt-pl">'
+      +'<div class="vid-thumb vid-soon"><span>📺</span></div>'
+      +'<div class="vid-info"><b>كل فيديوهات القناة</b><div class="vid-sub">بتتحدّث لوحدها مع كل فيديو جديد</div></div>'
+      +'<button type="button" class="vid-play" data-nosay data-yt="pl" onclick="ghYtOpen(this.dataset.yt)">▶️ افتح</button>'
+      +'</div>';
+  }
   VIDEOS.forEach(function(v){
     if(v.grp&&v.grp!==last){last=v.grp;if(v.grpTitle)h+='<div class="vid-grp">'+escV(v.grpTitle)+'</div>';}
     if(v.soon){
@@ -2821,7 +2906,8 @@ function ghVideoOpen(n){
   var v=vidByN(n);if(!v)return;
   var box=document.getElementById('videoPlayer'),vid=document.getElementById('vpVideo');
   if(!box||!vid)return;
-  CURV=n;
+  CURV=n;YTCUR=null;ytFrameReset();vid.style.display='';
+  var yl1=document.getElementById('vpYtOpen');if(yl1)yl1.className='vp-yta';
   var t=document.getElementById('vpTitle');if(t)t.textContent='🎬 '+v.title+' - '+v.dur;
   vid.poster=VDIR+v.slug+'.jpg';
   box.style.display='flex';
@@ -2834,10 +2920,21 @@ window.ghVideoOpen=ghVideoOpen;
 window.ghVideoClose=function(){
   var box=document.getElementById('videoPlayer'),vid=document.getElementById('vpVideo');
   try{if(vid)vid.pause();}catch(e){}
+  ytFrameReset();
+  var yl0=document.getElementById('vpYtOpen');if(yl0)yl0.className='vp-yta';
+  if(vid)vid.style.display='';
   if(box)box.style.display='none';
   document.body.classList.remove('vp-on');
+  YTCUR=null;
 };
 window.ghVideoRetry=function(){
+  if(YTCUR){
+    if(isOffline()){vpMsg('مفيش نت لسه - شغّل النت الأول وبعدين دوس «جرّب تاني».',true);return;}
+    vpMsg('');
+    var fr=document.getElementById('vpYt');
+    if(fr)fr.src=ytFrameSrc(YTCUR)+'&r='+Date.now();
+    return;
+  }
   var vid=document.getElementById('vpVideo');if(!vid||!CURV)return;
   if(isOffline()){vpMsg('مفيش نت لسه - شغّل النت الأول وبعدين دوس «جرّب تاني».',true);return;}
   vpMsg('');
@@ -2848,6 +2945,7 @@ window.showVideos=function(){
   try{if(window.stopMic)window.stopMic();}catch(e){}
   try{hideAll();}catch(e){}
   var vv=document.getElementById('videosView');if(vv)vv.style.display='block';
+  ytLoad();
   renderVideoList();
   window.scrollTo(0,0);
 };
@@ -2978,7 +3076,7 @@ function ghVideoDownload(n){
 }
 window.ghVideoDownload=ghVideoDownload;
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
-try{window.ghVideos={list:VIDEOS,open:ghVideoOpen,render:renderVideoList};}catch(e){}
+try{window.ghVideos={list:VIDEOS,open:ghVideoOpen,render:renderVideoList,yt:function(){return YTV;},ytOpen:window.ghYtOpen};}catch(e){}
 })();
 </script>
 
@@ -3894,7 +3992,7 @@ window.showHome=function(){
     try{window.ghPronClose();}catch(e){}
     try{showPron();}catch(e){}
   };
-  var FNS=['showVideos','showPron','ghPronOpen','showBoard','showAssistant','showConversations','showImages','showChallenge','showGrammar','showGallery','showCourse','showSettings','showReview','showProgress','showPlan','ghVideoOpen','showSrs','showSpeak'];
+  var FNS=['showVideos','showPron','ghPronOpen','showBoard','showAssistant','showConversations','showImages','showChallenge','showGrammar','showGallery','showCourse','showSettings','showReview','showProgress','showPlan','ghVideoOpen','ghYtOpen','showSrs','showSpeak'];
   FNS.forEach(function(n){
     var f=window[n];if(typeof f!=='function')return;
     window[n]=function(){
