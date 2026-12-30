@@ -1,14 +1,30 @@
 {
   "channel": "https://www.youtube.com/@At3alamEnglish",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "note": "فيديوهات قناة اليوتيوب اللي بتظهر في التطبيق. كل فيديو جديد على القناة بيتضاف هنا بسطر واحد (id من لينك الفيديو) والتطبيق بيرندر لوحده.",
   "videos": [
+    {
+      "id": "VX_DSZtm-0E",
+      "title": "الحيوانات — cat / dog / rabbit",
+      "titleEn": "cat / dog / rabbit",
+      "dur": "٠:١٦",
+      "sub": "٣ كلمات مع النطق والمعنى · جديد",
+      "date": "2026-12-30"
+    },
+    {
+      "id": "zwLxvKE7JHw",
+      "title": "أدوات الاستفهام في أغنية واحدة",
+      "titleEn": "what / where / when / why / which / how",
+      "dur": "٠:٣٨",
+      "sub": "أغنية أدوات الاستفهام · جديد",
+      "date": "2026-12-30"
+    },
     {
       "id": "zsYmhDvg0Ig",
       "title": "علّم طفلك ٣ كلمات: apple, ball, cat",
       "titleEn": "apple / ball / cat",
       "dur": "٠:٥٨",
-      "sub": "٣ كلمات مع النطق والمعنى · جديد",
+      "sub": "٣ كلمات مع النطق والمعنى",
       "date": "2026-12-29"
     },
     {
@@ -16,7 +32,7 @@
       "title": "البيت — house / watch / nest",
       "titleEn": "house / watch / nest",
       "dur": "٠:١٦",
-      "sub": "٣ كلمات مع النطق والمعنى · فيديو جديد",
+      "sub": "٣ كلمات مع النطق والمعنى",
       "date": "2026-12-29"
     },
     {
