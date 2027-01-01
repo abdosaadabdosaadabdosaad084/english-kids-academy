@@ -1,14 +1,22 @@
 {
   "channel": "https://www.youtube.com/@At3alamEnglish",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "note": "فيديوهات قناة اليوتيوب اللي بتظهر في التطبيق. كل فيديو جديد على القناة بيتضاف هنا بسطر واحد (id من لينك الفيديو) والتطبيق بيرندر لوحده.",
   "videos": [
+    {
+      "id": "DZV-KfOGihM",
+      "title": "حروف وكلمات — pencil / van / xylophone",
+      "titleEn": "pencil / van / xylophone",
+      "dur": "٠:١٨",
+      "sub": "٣ كلمات مع النطق والمعنى · جديد",
+      "date": "2027-01-01"
+    },
     {
       "id": "vIG_sDhm8Ag",
       "title": "الأكل — grapes / ice cream / fish",
       "titleEn": "grapes / ice cream / fish",
       "dur": "٠:١٦",
-      "sub": "٣ كلمات مع النطق والمعنى · جديد",
+      "sub": "٣ كلمات مع النطق والمعنى",
       "date": "2026-12-31"
     },
     {
